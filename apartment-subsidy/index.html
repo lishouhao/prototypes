@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>公寓账单 · 首月水费补偿</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body { font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; background: #eef0f4; display: flex; flex-direction: column; }
+  .bar { height: 52px; background: #1b2537; color: #fff; display: flex; align-items: center; padding: 0 18px; gap: 10px; flex-shrink: 0; }
+  .brand { font-size: 14px; font-weight: 500; }
+  .brand small { font-weight: 400; color: #8b98ad; margin-left: 8px; font-size: 12px; }
+  .tabs { margin-left: auto; display: flex; gap: 4px; background: #2a3648; padding: 3px; border-radius: 8px; }
+  .tab { font-family: inherit; font-size: 13px; color: #a9b5c8; background: transparent; border: none; padding: 5px 14px; border-radius: 6px; cursor: pointer; }
+  .tab.on { background: #1677ff; color: #fff; }
+  .open { font-size: 12px; color: #9aa6ba; text-decoration: none; margin-left: 12px; }
+  .open:hover { color: #fff; }
+  .stage { flex: 1; min-height: 0; }
+  iframe { width: 100%; height: 100%; border: none; display: block; background: #eef0f4; }
+</style>
+</head>
+<body>
+  <div class="bar">
+    <span class="brand">公寓账单 · 首月水费补偿 <small>原型演示 · 2026-11</small></span>
+    <div class="tabs">
+      <button class="tab on" id="tPc" onclick="go('pc')">PC 端</button>
+      <button class="tab" id="tMb" onclick="go('mobile')">移动端</button>
+    </div>
+    <a class="open" id="openLink" href="pc.html" target="_blank">新窗口打开 ↗</a>
+  </div>
+  <div class="stage"><iframe id="frame" src="pc.html" title="原型预览"></iframe></div>
+<script>
+  function go(k) {
+    const pc = k === 'pc';
+    document.getElementById('frame').src = pc ? 'pc.html' : 'mobile.html';
+    document.getElementById('tPc').className = 'tab' + (pc ? ' on' : '');
+    document.getElementById('tMb').className = 'tab' + (pc ? '' : ' on');
+    document.getElementById('openLink').href = pc ? 'pc.html' : 'mobile.html';
+  }
+</script>
+</body>
+</html>
