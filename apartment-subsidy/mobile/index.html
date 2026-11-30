@@ -72,14 +72,6 @@
   .total-row .lb { font-size: 13px; color: #6b7280; }
   .total-row .vl { font-size: 16px; font-weight: 500; color: #2f6bd8; }
 
-  .note-card { background: #eef4ff; border: 0.5px solid #cadcff; border-radius: 12px; padding: 13px 14px; margin-bottom: 12px; }
-  .note-head { font-size: 12.5px; font-weight: 500; margin-bottom: 7px; color: #23508f; }
-  .note-intro { font-size: 12px; color: #4b5b70; line-height: 1.7; }
-  .note-line { display: flex; justify-content: space-between; font-size: 12px; color: #1f2329; margin-top: 6px; }
-  .note-line .arrow { color: #9aa3af; margin: 0 6px; }
-  .note-line .after { font-weight: 500; }
-  .note-foot { font-size: 11px; color: #8b9bb0; line-height: 1.6; margin-top: 9px; padding-top: 8px; border-top: 0.5px dashed #cadcff; }
-
   .tip { text-align: center; font-size: 11px; color: #b0b7c3; padding: 6px 0 2px; }
 
   .sheet { position: absolute; inset: 0; background: rgba(0,0,0,.35); display: none; align-items: flex-end; z-index: 10; }
@@ -121,13 +113,6 @@
         <div class="card-title">费用明细</div>
         <div id="feeRows"></div>
         <div class="total-row"><span class="lb">合计</span><span class="vl" id="dTotal">¥221.04</span></div>
-      </div>
-
-      <div class="note-card" id="noteCard">
-        <div class="note-head">费用说明</div>
-        <div class="note-intro" id="noteIntro"></div>
-        <div id="noteLines"></div>
-        <div class="note-foot" id="noteFoot"></div>
       </div>
 
       <div class="tip">账单由系统自动生成</div>
@@ -233,24 +218,6 @@
         <div class="fee-r ${f.a === '¥0.00' ? 'zero' : ''}">${f.a}</div>
       </div>`).join('');
     document.getElementById('feeRows').innerHTML = rows;
-
-    const card = document.getElementById('noteCard');
-    if (!b.note) {
-      card.style.display = 'none';
-    } else {
-      card.style.display = 'block';
-      document.getElementById('noteIntro').textContent = b.note.intro;
-      document.getElementById('noteFoot').textContent = b.note.foot;
-      const lines = [
-        { nm: '冷水', before: b.c.oq, after: b.c.q },
-        { nm: '热水', before: b.h.oq, after: b.h.q }
-      ].filter(x => x.before).map(x => `
-        <div class="note-line">
-          <span>${x.nm}</span>
-          <span><span>${x.before}</span><span class="arrow">→</span><span class="after">${x.after}</span></span>
-        </div>`).join('');
-      document.getElementById('noteLines').innerHTML = lines;
-    }
 
     document.querySelector('#pageDetail .scroll').scrollTop = 0;
   }
