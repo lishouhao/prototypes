@@ -338,6 +338,21 @@
   #view-task .table th:nth-child(12) { width: 178px; }
   #view-task .table td.cell-ellipsis { max-width: none; }
   #view-task .table td.col-actions { overflow: visible; text-overflow: clip; }
+  /* 计划列表 9 列（复制按钮上线后），固定列宽避免长名称/规则把表格撑出横向滚动 */
+  #view-plan .table { table-layout: fixed; }
+  #view-plan .table th, #view-plan .table td { padding-left: 8px; padding-right: 8px; }
+  #view-plan .table td { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #view-plan .table .col-num { width: 48px; }
+  #view-plan .table .col-id { width: 118px; }
+  #view-plan .table th:nth-child(3) { width: 180px; }
+  #view-plan .table th:nth-child(4) { width: 84px; }
+  #view-plan .table th:nth-child(5) { width: 160px; }
+  #view-plan .table th:nth-child(6) { width: 76px; }
+  #view-plan .table th:nth-child(7) { width: 150px; }
+  #view-plan .table th:nth-child(8) { width: 56px; }
+  #view-plan .table th:nth-child(9) { width: 204px; }
+  #view-plan .table td.cell-ellipsis { max-width: none; }
+  #view-plan .table td.col-actions { overflow: visible; text-overflow: clip; }
   /* 表单内已选设备表：名称过长按原型既有范式截断（同弹窗「设备ID」列），位置不折行 */
   #planDevWrap th:nth-child(3), #planDevWrap td:nth-child(3) {
     max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
@@ -1761,9 +1776,9 @@
         <tr>
           <td class="col-num">${idx+1}</td>
           <td class="col-id" title="${r.id}">${r.id}</td>
-          <td>${r.name}</td>
+          <td class="cell-ellipsis" title="${r.name}">${r.name}</td>
           <td>${r.sched === 'loop' ? '周期循环' : '日历定点'}</td>
-          <td>${r.rule}</td>
+          <td class="cell-ellipsis" title="${r.rule}">${r.rule}</td>
           <td>${r.limit != null ? r.limit + ' 天' : '—'}</td>
           <td class="cell-ellipsis" title="${r.std}">${r.std}</td>
           <td>
@@ -1775,6 +1790,7 @@
           <td class="col-actions">
             <a class="btn-link" data-detail="${i}">详情</a>
             <a class="btn-link" data-edit="${i}">编辑</a>
+            <a class="btn-link" data-copy="${i}">复制</a>
             <a class="btn-danger" data-del="${i}">删除</a>
           </td>
         </tr>
@@ -1783,6 +1799,39 @@
       document.getElementById('planTotal').textContent = list.length;
     }
     render();
+
+    // ===== 复制计划（V1.6）：全表查重取可用后缀，配置全继承，身份类重建 =====
+    function copyName(name){
+      const m = String(name || '').match(/^(.*)\(副本(?:(\d+))?\)$/);
+      const base = m ? m[1] : name;
+      let n = m ? (m[2] ? parseInt(m[2]) + 1 : 2) : 1;
+      const used = new Set(data.map(r => r.name));
+      while (true) {
+        const suffix = n === 1 ? '(副本)' : '(副本' + n + ')';
+        const cand = base + suffix;
+        if (!used.has(cand)) return cand;
+        n++;
+      }
+    }
+    function copyPlan(i){
+      const s = data[i];
+      if (!s) return;
+      const cp = {
+        id: 'BM' + Date.now(),
+        name: copyName(s.name),
+        sched: s.sched, rule: s.rule, std: s.std,
+        enabled: s.enabled, req: s.req, limit: s.limit,
+        devType: s.devType,
+        devices: (s.devices || []).map(d => Object.assign({}, d))
+      };
+      data.unshift(cp);
+      // 副本置顶，同时清掉筛选，避免副本被条件挡住看不见
+      planFiltered = null;
+      ['planFId','planFName','planFStatus','planFSched','planFStd','planFDevType']
+        .forEach(k => { const el = document.getElementById(k); if (el) el.value = ''; });
+      render();
+      toast('复制成功：' + cp.name, 'success');
+    }
 
     // ===== 列表筛选：编号/名称/状态/排程类型/维保标准/设备类型 =====
     const planFStd = document.getElementById('planFStd');
@@ -2002,6 +2051,8 @@
         }
         return;
       }
+      const cp = e.target.closest('[data-copy]');
+      if (cp) { copyPlan(+cp.dataset.copy); return; }
       const tg = e.target.closest('[data-toggle]');
       if (tg) data[+tg.dataset.toggle].enabled = tg.checked;
     });
@@ -2716,12 +2767,18 @@
     });
   })();
 
-  // 支持 URL hash 直达指定视图（供 PRD 原型列链接/内嵌使用）：#std / #plan / #task
+  // 支持 URL hash 直达指定视图（供 PRD 原型列链接/内嵌使用）
+  // 含 PRD 里用过的别名：#plan-list / #plan-copy-result 都落到计划列表
   (function(){
-    const valid = ['std', 'plan', 'task'];
+    const alias = {
+      std: 'std', plan: 'plan', task: 'task',
+      'plan-list': 'plan', 'plan-copy-result': 'plan',
+      'plan-filter': 'plan', 'task-filter': 'task'
+    };
     function go(){
       const h = (location.hash || '').replace('#', '').toLowerCase();
-      if (valid.includes(h) && typeof switchView === 'function') switchView(h);
+      const v = alias[h];
+      if (v && typeof switchView === 'function') switchView(v);
     }
     window.addEventListener('hashchange', go);
     go();
