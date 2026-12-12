@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#d9e5ff">
+<title>沁园服务 · 移动端原型</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; }
+  body {
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    font-size: 14px; color: #1f2329; background: #eceff4;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  .phone {
+    position: relative; display: flex; flex-direction: column; overflow: hidden;
+    background: #f5f7fb; width: 100%; height: 100vh;
+  }
+  @media (min-width: 520px) {
+    .phone { width: 390px; height: 844px; max-height: calc(100vh - 40px); border-radius: 34px; border: 10px solid #16181d; box-shadow: 0 18px 50px rgba(0,0,0,.18); }
+  }
+
+  /* 头部 */
+  .ph-head { background: linear-gradient(180deg,#d9e5ff 0%,#eef4ff 100%); flex-shrink: 0; padding-top: env(safe-area-inset-top); }
+  .ph-status { height: 26px; display: flex; align-items: center; justify-content: space-between; padding: 0 20px; font-size: 11px; color: #1f2329; }
+  .ph-title { height: 44px; display: flex; align-items: center; justify-content: center; position: relative; font-size: 17px; font-weight: 600; }
+  .ph-title .bk { position: absolute; left: 14px; font-size: 24px; line-height: 1; color: #4b5563; cursor: pointer; padding: 0 6px; }
+
+  /* 内容 */
+  .ph-body { flex: 1; overflow-y: auto; padding: 12px; -webkit-overflow-scrolling: touch; }
+  .ph-card { background: #fff; border-radius: 10px; padding: 4px 14px; margin-bottom: 12px; }
+  .ph-card.pad { padding: 6px 14px 14px; }
+  .ph-card-title { font-size: 15px; font-weight: 600; color: #2f6bff; margin: 12px 0 4px; position: relative; padding-bottom: 8px; display: inline-block; }
+  .ph-card-title::after { content: ''; position: absolute; left: 0; bottom: 0; width: 100%; height: 2.5px; background: #2f6bff; border-radius: 2px; }
+
+  .ph-row { display: flex; align-items: flex-start; font-size: 14px; padding: 13px 0; border-bottom: 1px solid #f6f7fa; }
+  .ph-row:last-child { border-bottom: none; }
+  .ph-row .k { width: 86px; color: #8c8c8c; flex-shrink: 0; line-height: 1.5; }
+  .ph-row .k .req { color: #ff4d4f; margin-right: 2px; }
+  .ph-row .v { flex: 1; color: #1f2329; line-height: 1.5; word-break: break-all; }
+  .ph-row .v .ph { color: #c0c4cc; }
+  .ph-row .v .pick { color: #c0c4cc; display: flex; align-items: center; gap: 6px; }
+  .ph-row .v .pick::before { content: '▤'; font-size: 12px; color: #bfbfbf; }
+  .ph-row .v .rj { color: #f5222d; }
+  .ph-row .v .doc { display: inline-block; background: #1677ff; color: #fff; font-size: 10px; padding: 1px 4px; border-radius: 3px; margin-right: 6px; }
+
+  .ph-tag { display: inline-block; font-size: 12px; padding: 2px 8px; border-radius: 4px; line-height: 17px; }
+  .ph-tag.rej { background: #ffecec; color: #f5222d; }
+  .ph-tag.pass { background: #e9f8ec; color: #52c41a; }
+  .ph-tag.cancel { background: #f2f3f5; color: #8c8c8c; }
+  .ph-tag.wait { background: #fff4e6; color: #fa8c16; }
+
+  .ph-foot { padding: 10px 14px calc(16px + env(safe-area-inset-bottom)); background: #fff; border-top: 1px solid #f0f2f5; flex-shrink: 0; }
+  .ph-btn { width: 100%; height: 46px; border-radius: 23px; background: #2f6bff; color: #fff; border: none; font-size: 16px; font-family: inherit; cursor: pointer; }
+  .ph-btn:active { background: #1d5ae0; }
+  .ph-btn.ghost { background: #fff; color: #2f6bff; border: 1px solid #b7cfff; width: auto; height: 32px; border-radius: 16px; padding: 0 15px; font-size: 13px; }
+
+  .ph-empty { text-align: center; font-size: 13px; color: #b0b4bd; padding: 20px 0 10px; }
+
+  .ph-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px 6px; padding: 8px 0 6px; }
+  .ph-grid .it { display: flex; flex-direction: column; align-items: center; gap: 8px; font-size: 12.5px; color: #1f2329; cursor: pointer; }
+  .ph-ico { width: 44px; height: 44px; border-radius: 13px; display: flex; align-items: center; justify-content: center; font-size: 20px; }
+  .ico-p { background: #eef0ff; } .ico-o { background: #fff2e8; } .ico-g { background: #eaf8ef; }
+  .ico-b { background: #e8f1ff; } .ico-y { background: #fff8e6; } .ico-c { background: #e9f8f8; }
+
+  .ph-tpl { background: #f2f7ff; border: 1px solid #dbe9ff; border-radius: 8px; padding: 12px; margin: 12px 0 4px; }
+  .ph-tpl .t { display: flex; align-items: center; justify-content: space-between; font-size: 14px; }
+  .ph-tpl .t .dl { color: #1677ff; font-size: 13px; cursor: pointer; }
+  .ph-tpl .s { font-size: 12px; color: #8c8c8c; margin-top: 6px; }
+
+  .ph-upload { display: flex; flex-direction: column; align-items: center; padding: 14px 0 4px; }
+  .ph-upload .plus { width: 36px; height: 36px; border-radius: 50%; border: 1px solid #d9d9d9; display: flex; align-items: center; justify-content: center; font-size: 22px; color: #bfbfbf; cursor: pointer; }
+  .ph-upload .tx { font-size: 12.5px; color: #b0b4bd; margin-top: 8px; }
+  .ph-note { font-size: 12px; color: #9aa1ac; line-height: 1.6; margin: 6px 0 4px; }
+
+  /* 账单 */
+  .ph-title .rt-link { position: absolute; right: 14px; font-size: 13px; color: #1677ff; font-weight: 400; cursor: pointer; }
+  .bill-card { padding: 14px; position: relative; }
+  .bc-top { display: flex; align-items: center; justify-content: space-between; }
+  .tag-unpaid { display: inline-block; font-size: 11.5px; padding: 1px 7px; border-radius: 3px; background: #e8f0ff; color: #1677ff; }
+  .tag-paid { display: inline-block; font-size: 11.5px; padding: 1px 7px; border-radius: 3px; background: #e9f8ec; color: #52c41a; }
+  .bc-time { font-size: 11.5px; color: #9aa1ac; }
+  .bc-title { font-size: 16px; color: #1f2329; margin: 10px 0 8px; }
+  .bc-period { font-size: 12.5px; color: #6b7280; line-height: 1.6; }
+  .bc-period .lb { color: #6b7280; margin-right: 8px; }
+  .bc-amount { text-align: right; font-size: 12.5px; color: #6b7280; margin-top: 10px; }
+  .bc-amount b { font-size: 15px; color: #1f2329; font-weight: 500; margin: 0 3px; }
+
+  .bd-top { text-align: center; padding: 22px 14px 18px; }
+  .bd-month { font-size: 14px; color: #4b5563; }
+  .bd-amt { margin-top: 10px; display: flex; align-items: baseline; justify-content: center; gap: 4px; }
+  .bd-amt .cur { font-size: 16px; color: #1f2329; }
+  .bd-amt .num { font-size: 36px; color: #1f2329; letter-spacing: -1px; }
+  .bd-amt .tag-unpaid, .bd-amt .tag-paid { margin-left: 8px; align-self: center; }
+  .bd-sec { font-size: 14px; color: #1f2329; margin: 4px 0 2px; }
+  .fee-item { padding: 12px 0; border-bottom: 1px solid #f6f7fa; }
+  .fi-main { display: flex; align-items: center; justify-content: space-between; font-size: 14px; }
+  .fi-main .amt { color: #1677ff; }
+  .fi-sub { display: flex; align-items: center; justify-content: space-between; font-size: 11.5px; color: #9aa1ac; margin-top: 6px; }
+  .bd-total { display: flex; align-items: center; justify-content: space-between; padding: 14px 0 4px; font-size: 14px; }
+  .bd-total .amt { color: #1677ff; font-weight: 500; }
+
+  /* 选择面板 */
+  .p-picker { position: absolute; inset: 0; background: #fff; display: none; flex-direction: column; z-index: 20; }
+  .p-picker.on { display: flex; }
+  .pp-head { height: 50px; display: flex; align-items: center; justify-content: space-between; padding: 0 16px; border-bottom: 1px solid #f0f2f5; font-size: 16px; font-weight: 600; flex-shrink: 0; padding-top: env(safe-area-inset-top); }
+  .pp-head span { font-size: 14px; color: #1677ff; font-weight: 400; cursor: pointer; }
+  .pp-search { padding: 10px 16px; flex-shrink: 0; }
+  .pp-search input { width: 100%; height: 38px; border: 1px solid #e5e7eb; border-radius: 19px; padding: 0 16px; font-size: 14px; font-family: inherit; outline: none; background: #f7f8fa; }
+  .pp-list { flex: 1; overflow-y: auto; }
+  .pp-item { display: flex; align-items: center; padding: 15px 16px; border-bottom: 1px solid #f7f8fa; cursor: pointer; font-size: 15px; }
+  .pp-item:active { background: #f5f9ff; }
+  .pp-item b { font-weight: 500; }
+  .pp-item span { color: #8c8c8c; font-size: 13px; margin-left: 8px; }
+  .pp-item em { font-style: normal; margin-left: auto; font-size: 12px; color: #9aa1ac; }
+  .pp-empty { padding: 40px 16px; text-align: center; color: #bfbfbf; font-size: 14px; }
+
+  .toast { position: fixed; left: 50%; top: 40%; transform: translate(-50%,-50%) scale(.92); background: rgba(0,0,0,.78); color: #fff; font-size: 14px; padding: 12px 20px; border-radius: 10px; opacity: 0; pointer-events: none; transition: .2s; z-index: 60; max-width: 78%; text-align: center; line-height: 1.5; }
+  .toast.on { opacity: 1; transform: translate(-50%,-50%) scale(1); }
+
+  /* 遮罩弹窗 */
+  .modal-mask { position: fixed; inset: 0; background: rgba(0,0,0,.45); display: none; align-items: center; justify-content: center; z-index: 80; }
+  .modal-mask.on { display: flex; }
+  .modal-box { width: 300px; background: #fff; border-radius: 12px; overflow: hidden; box-shadow: 0 12px 40px rgba(0,0,0,.2); animation: mm-pop .18s ease-out; }
+  @keyframes mm-pop { from { transform: scale(.92); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  .modal-body { padding: 22px 20px 18px; }
+  .modal-title { font-size: 16px; font-weight: 600; color: #1f2329; }
+  .modal-text { font-size: 14px; color: #4b5563; line-height: 1.6; margin-top: 10px; }
+  .modal-ft { display: flex; border-top: 1px solid #f0f2f5; }
+  .modal-ft button { flex: 1; height: 48px; background: #fff; border: none; font-size: 15px; cursor: pointer; font-family: inherit; }
+  .modal-ft .cancel { color: #4b5563; }
+  .modal-ft .ok { color: #1677ff; border-left: 1px solid #f0f2f5; font-weight: 500; }
+  .modal-ft button:active { background: #f5f6f8; }
+</style>
+</head>
+<body>
+
+<div class="phone">
+  <div id="appPage" style="display:flex;flex-direction:column;flex:1;min-height:0"></div>
+  <div class="p-picker" id="picker">
+    <div class="pp-head">选择教务管理员<span onclick="hidePicker()">取消</span></div>
+    <div style="padding:8px 12px 0;font-size:11px;color:#9aa1ac">全员可选，按姓名 / 工号搜索；同名请看部门</div>
+    <div class="pp-search"><input placeholder="搜索姓名或工号" oninput="renderList(this.value)"></div>
+    <div class="pp-list" id="ppList"></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<div class="modal-mask" id="modalMask" onclick="if(event.target===this)closeModal()">
+  <div class="modal-box">
+    <div class="modal-body">
+      <div class="modal-title" id="modalTitle">确认生成账单</div>
+      <div class="modal-text" id="modalText">生成账单后不可撤回，请确认费用信息无误后继续操作。</div>
+    </div>
+    <div class="modal-ft">
+      <button class="cancel" onclick="closeModal()">取消</button>
+      <button class="ok" onclick="modalOk()">确认生成</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ---------------- 人员库：全员可选，不限制部门；两个「陈建国」分属不同部门，验证「姓名+部门」区分 ---------------- */
+const STAFF = [
+  { id:'U1001', name:'陈建国', no:'A1001', dept:'后勤部·宿管中心' },
+  { id:'U1002', name:'王秀兰', no:'A1002', dept:'后勤部·宿管中心' },
+  { id:'U1003', name:'许志强', no:'A1003', dept:'信息技术应用部' },
+  { id:'U1004', name:'陈建国', no:'A1015', dept:'战略研究部' },
+  { id:'U1005', name:'刘桂芳', no:'A1007', dept:'人力资源部' },
+  { id:'U1006', name:'周大海', no:'A1009', dept:'研发中心' }
+];
+
+const MB = [
+  { title:'2026-10水电费', month:'2026-10', time:'2026-10-26 18:10:29',
+    period:'2026-10-26 17:49:47 ~ 2026-10-26 18:10:26', amount:'3.24', st:'未缴费', room:'A-115-3',
+    fees:[{ nm:'电', q:'0.500度', p:'4.05 元/度', a:'¥2.03' },
+          { nm:'冷水', q:'0.10吨', p:'4.11 元/吨', a:'¥0.41' },
+          { nm:'热水', q:'0.02吨', p:'40.00 元/吨', a:'¥0.80' }], comp:false, cl:[] },
+  { title:'2026-07账单', month:'2026-07', time:'2026-07-31 10:12:08',
+    period:'2026-07-01 00:00:00 ~ 2026-07-31 23:59:59', amount:'18.68', st:'未缴费', room:'A-115-3',
+    fees:[{ nm:'电', q:'3.115度', p:'4.05 元/度', a:'¥12.62' },
+          { nm:'冷水', q:'0.50吨', p:'4.11 元/吨', a:'¥2.06' },
+          { nm:'热水', q:'0.10吨', p:'40.00 元/吨', a:'¥4.00' }], comp:false, cl:[] },
+  { title:'2026-11水电费', month:'2026-11', time:'2026-11-10 14:20:31',
+    period:'2026-11-01 00:00:00 ~ 2026-11-30 23:59:59', amount:'795.57', st:'未缴费', room:'301',
+    fees:[{ nm:'电', q:'131.40度', p:'0.55 元/度', a:'¥72.27' },
+          { nm:'冷水', q:'30.00吨', p:'4.11 元/吨', a:'¥123.30' },
+          { nm:'热水', q:'15.00吨', p:'40.00 元/吨', a:'¥600.00' }],
+    comp:true, cl:[['冷水 1.00 吨（4.11 元）','127.41 元 → 123.30 元'],
+                   ['热水 1.00 吨（40.00 元）','640.00 元 → 600.00 元']] },
+  { title:'2026-11水电费', month:'2026-11', time:'2026-11-10 14:20:35',
+    period:'2026-11-01 00:00:00 ~ 2026-11-30 23:59:59', amount:'265.15', st:'未缴费', room:'305',
+    fees:[{ nm:'电', q:'131.40度', p:'0.55 元/度', a:'¥72.27' },
+          { nm:'冷水', q:'8.00吨', p:'4.11 元/吨', a:'¥32.88' },
+          { nm:'热水', q:'4.00吨', p:'40.00 元/吨', a:'¥160.00' }], comp:false, cl:[] }
+];
+
+let curBill = 0;
+function openBillM(i) { curBill = i; go('bill-detail'); }
+
+let page = 'home';
+let pickedStaff = null;
+let pickedRenew = null;
+let pickerFor = 'checkin';
+
+const ST = { '已通过':'pass', '已拒绝':'rej', '已取消':'cancel', '审批中':'wait' };
+
+const CHECKIN = [
+  { st:'已取消', time:'2026-09-03 10:22:15', who:'管理员', period:'2026-09-02 ~ 2026-09-03', room:'-',  note:'验证拒绝' },
+  { st:'已拒绝', time:'2026-08-20 21:27:41', who:'管理员', period:'2026-09-02 ~ 2026-09-03', room:'-',  note:'验证拒绝', rj:'拒绝' },
+  { st:'已通过', time:'2026-07-31 16:31:11', who:'管理员', period:'2026-07-31 ~ 2026-09-01', room:'A-115-2', note:'验证性别手机号与系统用户不一致...' },
+  { st:'已通过', time:'2026-07-30 10:35:51', who:'管理员', period:'2026-06-15 ~ 2026-09-27', room:'902-1', note:'-' }
+];
+
+const RENEW = [
+  { st:'已拒绝', who:'演示账号', room:'A-115-3', to:'2027-06-30', why:'测试', rj:'测试' }
+];
+
+const CHECKOUT = [
+  { st:'已通过', time:'2026-10-26 17:58:51', who:'演示账号', room:'A-115-3', out:'2026-10-29', why:'测试' }
+];
+
+/* 待退房住户（办理退房） */
+const HANDLE = [
+  { name:'张伟',   no:'100201', tel:'138 0000 1234', dept:'研发中心',   room:'1001', loc:'苏州实验室/沁园/1栋/10F', type:'单人间', in:'2024-05-01', out:'2024-05-20', overdue:true  },
+  { name:'李娜',   no:'100205', tel:'139 1234 5678', dept:'人力资源部', room:'2205', loc:'苏州实验室/沁园/2栋/20F', type:'双人间', in:'2024-04-15', out:'2024-05-25', overdue:false },
+  { name:'王小明', no:'100312', tel:'135 6666 8888', dept:'测试中心',   room:'1503', loc:'苏州实验室/沁园/1栋/5F',  type:'四人间', in:'2024-03-01', out:'2024-05-25', overdue:false }
+];
+
+const FEES = [
+  { nm:'电费',   a:'¥120.00', r1:'1200', r2:'1350', q:'150度', p:'0.8元/度', period:'2026-08-01 00:00 ~ 2026-08-31 18:00' },
+  { nm:'冷水费', a:'¥35.00',  r1:'100',  r2:'105',  q:'5吨',  p:'7元/吨',  period:'2026-08-01 00:00 ~ 2026-08-31 18:00' },
+  { nm:'热水费', a:'¥42.00',  r1:'50',   r2:'53',   q:'3吨',  p:'14元/吨', period:'2026-08-01 00:00 ~ 2026-08-31 18:00' }
+];
+
+let selHandle = 0;
+let meterDate = '2026-08-31 18:00';
+let feeDone = false;
+let billSubmitted = false;
+
+/* ---------------- 通用片段 ---------------- */
+function head(title, back) {
+  return `<div class="ph-head">
+    <div class="ph-status"><span>9:41</span><span>▮▮▮ ⌁ ▰</span></div>
+    <div class="ph-title">${back ? `<span class="bk" onclick="go('${back}')">‹</span>` : ''}${title}</div>
+  </div>`;
+}
+function row(k, v, req) {
+  return `<div class="ph-row"><div class="k">${req ? '<span class="req">*</span>' : ''}${k}</div><div class="v">${v}</div></div>`;
+}
+function tpl() {
+  return `<div class="ph-tpl">
+    <div class="t"><span>💡 申请模板</span><span class="dl">⭳ 下载模板</span></div>
+    <div class="s">下载模板 → 填写 → 签字 → 上传</div>
+  </div>`;
+}
+function upload() {
+  return `<div class="ph-upload"><div class="plus">＋</div><div class="tx">暂无附件</div></div>
+  <div class="ph-note">支持 PDF、Word、PNG、JPG 格式，数量不限，单个文件不超过20MB</div>`;
+}
+
+/* ---------------- 页面 ---------------- */
+const VIEWS = {
+  home: () => `
+    ${head('公寓管理', '')}
+    <div class="ph-body">
+      <div class="ph-card pad">
+        <div style="font-size:14px;font-weight:600;padding:10px 0 2px">公寓申请</div>
+        <div class="ph-grid">
+          <div class="it" onclick="go('checkin-list')"><div class="ph-ico ico-p">🛏</div>入住申请</div>
+          <div class="it" onclick="go('renew-list')"><div class="ph-ico ico-o">🎫</div>续住申请</div>
+          <div class="it" onclick="go('checkout-list')"><div class="ph-ico ico-g">📅</div>退房申请</div>
+        </div>
+      </div>
+      <div class="ph-card pad">
+        <div style="font-size:14px;font-weight:600;padding:10px 0 2px">公寓服务</div>
+        <div class="ph-grid">
+          <div class="it" onclick="go('bill-list')"><div class="ph-ico ico-y">🧾</div>我的账单</div>
+          <div class="it"><div class="ph-ico ico-y">📞</div>联系管家</div>
+          <div class="it"><div class="ph-ico ico-c">💬</div>线上留言</div>
+          <div class="it"><div class="ph-ico ico-y">🛡</div>我的检查</div>
+          <div class="it"><div class="ph-ico ico-b">✉️</div>住宿反馈</div>
+        </div>
+      </div>
+      <div class="ph-card pad">
+        <div style="font-size:14px;font-weight:600;padding:10px 0 2px">公寓管理</div>
+        <div class="ph-grid">
+          <div class="it"><div class="ph-ico ico-o">🏠</div>入住办理</div>
+          <div class="it" onclick="go('checkout-handle-list')"><div class="ph-ico ico-b">🔑</div>退房办理</div>
+          <div class="it"><div class="ph-ico ico-y">🛡</div>安全检查</div>
+        </div>
+      </div>
+    </div>`,
+
+  'checkin-list': () => `
+    ${head('入住申请', 'home')}
+    <div class="ph-body">
+      ${CHECKIN.map(r => `
+      <div class="ph-card pad" style="padding-top:12px">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px">
+          <span class="ph-tag ${ST[r.st]}">${r.st}</span>
+          <span style="font-size:12px;color:#8c8c8c">${r.time}</span>
+        </div>
+        ${row('申请人', r.who)}
+        ${row('住宿日期', r.period)}
+        ${row('入住房间', r.room)}
+        ${row('备注', r.note)}
+        ${r.rj ? row('拒绝原因', `<span class="rj">${r.rj}</span>`) : ''}
+        ${r.st === '已拒绝' ? `<div style="text-align:right;padding:6px 0 10px"><button class="ph-btn ghost" onclick="go('checkin-form')">重新发起</button></div>` : ''}
+      </div>`).join('')}
+      <div class="ph-empty">没有更多数据了</div>
+    </div>
+    <div class="ph-foot"><button class="ph-btn" onclick="go('checkin-form')">入住申请</button></div>`,
+
+  'checkin-form': () => `
+    ${head('入住申请', 'checkin-list')}
+    <div class="ph-body">
+      <div class="ph-card">
+        ${row('人员姓名', '管理员')}
+        ${row('工号', '10086')}
+        ${row('联系电话', '13681684574', true)}
+        ${row('人员性别', '<span style="color:#8c8c8c">○</span> 男　<span style="color:#8c8c8c">○</span> 女', true)}
+        ${row('所属部门', '财务部门')}
+        ${row('指导老师', '<span class="ph">请输入</span>', true)}
+        ${row('学生类型', '<span class="ph">请选择</span>', true)}
+        ${row('项目号', '<span class="ph">请输入</span>', true)}
+      </div>
+      <div class="ph-card">
+        <div class="ph-card-title">入住信息</div>
+        ${row('入住时间', '<span class="pick">选择日期</span>', true)}
+        ${row('到期时间', '<span class="pick">选择日期</span>', true)}
+        <div class="ph-row" style="display:block">
+          <div class="k" style="width:auto">教务管理员<span style="font-size:11px;color:#9aa1ac">（选填，不填直接进后勤部审批）</span></div>
+          <div class="v" style="margin-top:8px">
+            <div style="cursor:pointer;${pickedStaff ? '' : 'color:#c0c4cc'}" onclick="showPicker('checkin')">${pickedStaff ? pickedStaff.name + '（' + pickedStaff.no + '）· ' + pickedStaff.dept : '请选择教务管理员（可选）'}<span style="color:#bfbfbf;margin-left:6px">⌄</span></div>
+          </div>
+        </div>
+        ${tpl()}
+        <div class="ph-row" style="display:block;border-bottom:none">
+          <div class="k" style="width:auto"><span class="req">*</span>上传附件</div>
+          ${upload()}
+        </div>
+        ${row('备注', '<span class="ph">请输入</span>')}
+      </div>
+    </div>
+    <div class="ph-foot"><button class="ph-btn" onclick="submit('checkin')">提交</button></div>`,
+
+  'renew-list': () => `
+    ${head('续住申请', 'home')}
+    <div class="ph-body">
+      ${RENEW.map(r => `
+      <div class="ph-card pad" style="padding-top:12px">
+        <div style="margin-bottom:4px"><span class="ph-tag ${ST[r.st]}">${r.st}</span></div>
+        ${row('住户', r.who)}
+        ${row('房间号', r.room)}
+        ${row('续住至', r.to)}
+        ${row('续住原因', r.why)}
+        ${r.rj ? row('拒绝原因', `<span class="rj">${r.rj}</span>`) : ''}
+        <div style="text-align:right;padding:6px 0 10px"><button class="ph-btn ghost" onclick="go('renew-form')">重新发起</button></div>
+      </div>`).join('')}
+      <div class="ph-empty">没有更多数据了</div>
+    </div>
+    <div class="ph-foot"><button class="ph-btn" onclick="go('renew-form')">续住申请</button></div>`,
+
+  'renew-form': () => `
+    ${head('续住申请', 'renew-list')}
+    <div class="ph-body">
+      <div class="ph-card">
+        <div class="ph-card-title">基础信息</div>
+        ${row('开始日期', '2026-10-26')}
+        ${row('到期日期', '2027-03-31')}
+      </div>
+      <div class="ph-card">
+        <div class="ph-card-title">续住信息</div>
+        ${tpl()}
+        ${row('续住至', '<span class="pick">选择日期</span>', true)}
+        <div class="ph-row" style="display:block;border-bottom:none">
+          <div class="k" style="width:auto"><span class="req">*</span>上传附件</div>
+          ${upload()}
+        </div>
+        <div class="ph-row" style="display:block">
+          <div class="k" style="width:auto">教务管理员<span style="font-size:11px;color:#9aa1ac">（选填，不填直接进后勤部审批）</span></div>
+          <div class="v" style="margin-top:8px">
+            <div style="cursor:pointer;${pickedRenew ? '' : 'color:#c0c4cc'}" onclick="showPicker('renew')">${pickedRenew ? pickedRenew.name + '（' + pickedRenew.no + '）· ' + pickedRenew.dept : '请选择教务管理员（可选）'}<span style="color:#bfbfbf;margin-left:6px">⌄</span></div>
+          </div>
+        </div>
+        ${row('续住原因', '<span class="ph">请输入</span>', true)}
+      </div>
+    </div>
+    <div class="ph-foot"><button class="ph-btn" onclick="submit('renew')">提交</button></div>`,
+
+  'checkout-list': () => `
+    ${head('退宿申请', 'home')}
+    <div class="ph-body">
+      ${CHECKOUT.map(r => `
+      <div class="ph-card pad" style="padding-top:12px">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px">
+          <span class="ph-tag ${ST[r.st]}">${r.st}</span>
+          <span style="font-size:12px;color:#8c8c8c">${r.time}</span>
+        </div>
+        ${row('申请人', r.who)}
+        ${row('房间号码', r.room)}
+        ${row('退房日期', r.out)}
+        ${row('退房原因', r.why)}
+      </div>`).join('')}
+      <div class="ph-empty">没有更多数据了</div>
+    </div>
+    <div class="ph-foot"><button class="ph-btn" onclick="go('checkout-form')">退宿申请</button></div>`,
+
+  'bill-list': () => `
+    <div class="ph-head">
+      <div class="ph-status"><span>9:41</span><span>▮▮▮ ⌁ ▰</span></div>
+      <div class="ph-title"><span class="bk" onclick="go('home')">‹</span>账单<span class="rt-link" onclick="toast('请前往公寓服务台扫码缴费')">如何支付？</span></div>
+    </div>
+    <div class="ph-body">
+      ${MB.map((b, i) => `
+      <div class="ph-card bill-card" onclick="openBillM(${i})">
+        <div class="bc-top">
+          <span class="${b.st === '已缴费' ? 'tag-paid' : 'tag-unpaid'}">${b.st}</span>
+          <span class="bc-time">${b.time}</span>
+        </div>
+        <div class="bc-title">${b.title}</div>
+        <div class="bc-period"><span class="lb">计费周期</span>${b.period}</div>
+        <div class="bc-amount">金额 <b>${b.amount}</b> 元</div>
+      </div>`).join('')}
+      <div class="ph-empty">没有更多数据了</div>
+    </div>`,
+
+  'bill-detail': () => {
+    const b = MB[curBill];
+    const fees = b.fees.map(f => `
+      <div class="fee-item">
+        <div class="fi-main"><span>${f.nm}</span><span class="amt">${f.a}</span></div>
+        <div class="fi-sub"><span>用量 ${f.q}</span><span>单价 ${f.p}</span></div>
+      </div>`).join('');
+    return `
+    <div class="ph-head">
+      <div class="ph-status"><span>9:41</span><span>▮▮▮ ⌁ ▰</span></div>
+      <div class="ph-title"><span class="bk" onclick="go('bill-list')">‹</span>账单详情</div>
+    </div>
+    <div class="ph-body">
+      <div class="ph-card bd-top">
+        <div class="bd-month">${b.title}</div>
+        <div class="bd-amt">
+          <span class="cur">¥</span><span class="num">${b.amount}</span>
+          <span class="${b.st === '已缴费' ? 'tag-paid' : 'tag-unpaid'}">${b.st}</span>
+        </div>
+      </div>
+
+      <div class="ph-card pad">
+        <div class="bd-sec">费用明细</div>
+        ${fees}
+        <div class="bd-total"><span>合计</span><span class="amt">¥${b.amount}</span></div>
+      </div>
+
+    </div>`;
+  },
+
+  'checkout-form': () => `
+    ${head('退宿申请', 'checkout-list')}
+    <div class="ph-body">
+      <div class="ph-card">
+        <div class="ph-card-title">申请信息</div>
+        ${row('房间类型', '四人间（600元/月）')}
+        ${row('房间号码', 'A-115-3')}
+        ${row('宿舍楼栋', '苏州实验室/沁园/3栋/1F')}
+        ${row('住宿日期', '2026-10-26 ~ 2027-03-31')}
+      </div>
+      <div class="ph-card">
+        <div class="ph-card-title">退宿信息</div>
+        ${row('退宿时间', '<span class="pick">选择日期</span>', true)}
+        ${row('退房原因', '<span class="ph">请输入</span>', true)}
+      </div>
+    </div>
+    <div class="ph-foot"><button class="ph-btn" onclick="submit('checkout')">提交</button></div>`,
+
+  'checkout-handle-list': () => `
+    ${head('退房办理', 'home')}
+    <div class="ph-body">
+      <div style="padding:2px 0 10px">
+        <div style="position:relative">
+          <span style="position:absolute;left:14px;top:50%;transform:translateY(-50%);color:#b0b4bd;font-size:15px">🔍</span>
+          <input oninput="renderHandle(this.value)" placeholder="搜索姓名或房号"
+            style="width:100%;height:38px;border:1px solid #e5e7eb;border-radius:19px;padding:0 16px 0 38px;font-size:14px;font-family:inherit;outline:none;background:#f7f8fa;color:#1f2329">
+        </div>
+      </div>
+      <div id="handleList">${renderHandleItems('')}</div>
+    </div>`,
+
+  'checkout-handle-detail': () => {
+    const r = HANDLE[selHandle];
+    return `
+    ${head('办理退房-抄表费用', 'checkout-handle-list')}
+    <div class="ph-body">
+      <div class="ph-card pad" style="padding-top:12px">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:2px">
+          <span style="font-size:16px;font-weight:600">${r.name}</span>
+          <span class="ph-tag" style="background:#e8f0ff;color:#1677ff">待退房</span>
+        </div>
+        ${row('手机号', r.tel)}
+        ${row('房间号', r.room)}
+        ${row('房型', r.type)}
+        ${row('退房日期', r.overdue ? `<span style="color:#f5222d">${r.out}</span>` : r.out)}
+      </div>
+
+      <div class="ph-card pad">
+        <div class="ph-card-title">水电表计费</div>
+        <div class="ph-row" style="display:block">
+          <div class="k" style="width:auto"><span class="req">*</span>水电费抄表结束日期</div>
+          <div class="v" style="margin-top:8px">
+            <div style="display:flex;align-items:center;justify-content:space-between;border:1px solid #e5e7eb;border-radius:8px;padding:10px 12px;cursor:pointer" onclick="toast('选择抄表结束日期')">
+              <span style="color:#1f2329">${meterDate}</span><span style="color:#bfbfbf">📅</span>
+            </div>
+          </div>
+        </div>
+        <button class="ph-btn" style="margin-top:12px${billSubmitted ? ';background:#f2f3f5;color:#bfbfbf;cursor:not-allowed' : ''}" ${billSubmitted ? 'disabled' : 'onclick="genFee()"'}>${feeDone ? '已生成费用' : '生成费用预览'}</button>
+        <div class="ph-note">说明：抄表结束日期作为水电费结算截止时间。</div>
+
+        ${feeDone ? `
+        <div style="margin-top:12px">
+          ${FEES.map(f => `
+          <div class="ph-tpl" style="margin:8px 0;padding:11px 12px">
+            <div style="display:flex;align-items:center;justify-content:space-between;font-size:14px">
+              <b style="font-weight:600">${f.nm}</b><span style="color:#1677ff;font-weight:600">${f.a}</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:11.5px;color:#9aa1ac;margin-top:8px">
+              <span>用量 ${f.q}</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:11.5px;color:#9aa1ac;margin-top:4px">
+              <span>单价 ${f.p}</span><span>计费周期 ${f.period}</span>
+            </div>
+          </div>`).join('')}
+          ${billSubmitted ? '<button class="ph-btn" style="margin-top:4px;background:#f2f3f5;color:#bfbfbf;cursor:not-allowed" disabled>已提交审批</button>' : '<button class="ph-btn ghost" style="width:100%;height:44px;margin-top:4px" onclick="confirmBill()">生成正式账单</button>'}
+        </div>` : ''}
+      </div>
+    </div>
+    <div class="ph-foot"><button class="ph-btn" onclick="toast('进入下一步')">下一步</button></div>`;
+  }
+};
+
+/* ---------------- 交互 ---------------- */
+function go(p) {
+  page = p;
+  document.getElementById('appPage').innerHTML = VIEWS[page]();
+  document.querySelector('.ph-body')?.scrollTo(0, 0);
+}
+function showPicker(kind) {
+  pickerFor = kind || 'checkin';
+  renderList('');
+  document.getElementById('picker').classList.add('on');
+}
+function hidePicker() {
+  document.getElementById('picker').classList.remove('on');
+}
+function renderList(kw) {
+  const k = String(kw).trim();
+  const hit = STAFF.filter(s => !k || s.name.includes(k) || s.no.toLowerCase().includes(k.toLowerCase()));
+  document.getElementById('ppList').innerHTML = hit.length
+    ? hit.map(s => `<div class="pp-item" onclick="pick('${s.id}')"><b>${s.name}</b><span>${s.no}</span><em>${s.dept}</em></div>`).join('')
+    : '<div class="pp-empty">未找到匹配人员，请联系后勤部确认</div>';
+}
+function pick(id) {
+  const s = STAFF.find(x => x.id === id);
+  if (pickerFor === 'renew') pickedRenew = s; else pickedStaff = s;
+  hidePicker();
+  go(pickerFor === 'renew' ? 'renew-form' : 'checkin-form');
+}
+function submit(k) {
+  const staff = (k === 'renew') ? pickedRenew : pickedStaff;
+  if (staff) toast('已提交，等待教务管理员（第一级）审批');
+  else toast('已提交（未选教务管理员），跳过第一级，直接由后勤部审批');
+}
+
+function renderHandleItems(kw) {
+  const k = String(kw || '').trim();
+  const list = HANDLE.filter(r => !k || r.name.includes(k) || r.room.includes(k));
+  if (!list.length) return '<div class="ph-empty">没有待退房住户</div>';
+  return list.map(r => {
+    const gi = HANDLE.indexOf(r);
+    return `
+    <div class="ph-card pad" style="padding-top:12px">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px">
+        <span style="font-size:16px;font-weight:600">${r.name}</span>
+        <span class="ph-tag" style="background:${r.overdue ? '#ffecec;color:#f5222d' : '#e8f0ff;color:#1677ff'}">待退房</span>
+      </div>
+      ${row('手机号', r.tel)}
+      <div class="ph-tpl" style="margin:10px 0 8px;background:#fafbfc;border:1px solid #eef0f3">
+        <div style="display:flex;gap:16px;font-size:13.5px">
+          <span style="color:#8c8c8c">房间号 <b style="color:#1f2329;font-weight:600">${r.room}</b></span>
+          <span style="color:#8c8c8c">房型 <b style="color:#1f2329;font-weight:600">${r.type}</b></span>
+        </div>
+        <div style="font-size:13.5px;color:#8c8c8c;margin-top:6px">退房日期
+          <b style="color:${r.overdue ? '#f5222d' : '#1f2329'};font-weight:600">${r.out}</b>
+        </div>
+      </div>
+      <button class="ph-btn" onclick="openHandle(${gi})">办理退房</button>
+    </div>`;
+  }).join('');
+}
+function renderHandle(kw) {
+  document.getElementById('handleList').innerHTML = renderHandleItems(kw);
+}
+function openHandle(i) {
+  selHandle = i; feeDone = false; billSubmitted = false;
+  go('checkout-handle-detail');
+}
+function genFee() {
+  feeDone = true;
+  go('checkout-handle-detail');
+}
+function confirmBill() {
+  openModal('确认生成账单', '生成账单后不可撤回，请确认费用信息无误后继续操作。');
+}
+function openModal(title, text) {
+  document.getElementById('modalTitle').textContent = title;
+  document.getElementById('modalText').textContent = text;
+  document.getElementById('modalMask').classList.add('on');
+}
+function closeModal() {
+  document.getElementById('modalMask').classList.remove('on');
+}
+function modalOk() {
+  closeModal();
+  billSubmitted = true;
+  go('checkout-handle-detail');
+}
+let tt = null;
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('on');
+  clearTimeout(tt);
+  tt = setTimeout(() => el.classList.remove('on'), 2200);
+}
+
+go('home');
+</script>
+</body>
+</html>
