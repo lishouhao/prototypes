@@ -96,13 +96,12 @@ th{background:var(--pm-soft);font-weight:700;text-align:left}
 <h2>📝 版本记录</h2>
 <table class="version-table"><colgroup><col><col><col><col></colgroup>
 <thead><tr><th>版本</th><th>日期</th><th>修订人</th><th>修订说明</th></tr></thead>
-<tbody><tr><td>V1.0</td><td>2026-12-12</td><td>李守浩</td><td>新建本文档。将「维保计划列表筛选」作为 V1.6 迭代第三个需求立项。锁定两条筛选条件（排程类型、维保标准）及其匹配口径：<strong>标准选项取维保标准管理全量、精确匹配</strong>、条件间取交集。影响：维保计划列表筛选区由 4 项增至 6 项。</td></tr></tbody></table>
+<tbody><tr><td>V1.0</td><td>2026-12-12</td><td>李守浩</td><td>新建本文档。将「维保计划列表筛选」作为 V1.6 迭代第三个需求立项。锁定两条筛选条件（排程类型、维保标准）及其匹配口径：<strong>标准选项取维保标准管理全量、精确匹配</strong>、条件间取交集。</td></tr></tbody></table>
 
 
 <h2>一、需求背景</h2>
 <p>维保计划按「专业 + 标准」配置，同一份维保标准通常被多个计划引用。管理人员日常要核对两类问题：某个维保标准被哪些计划在用、哪些计划是周期循环、哪些是日历定点。</p>
 <p>现有筛选只有计划编号、计划名称、状态、设备类型。排程方式和维保标准都不在条件里，要回答上面两个问题只能逐页翻找并人工比对。</p>
-<p class="source-note">证据：本地演示数据 7 条计划、4 份维保标准；客户实际计划量待统计，暂无量化基线，本次按管理人员实际查询场景判断。</p>
 
 <h2>二、需求目标</h2>
 <p><strong>让管理人员按排程类型和维保标准直接筛出目标计划，不再逐页翻找。</strong></p>
@@ -128,7 +127,7 @@ th{background:var(--pm-soft);font-weight:700;text-align:left}
   <ul>
     <li>维保计划列表筛选区新增「排程类型」下拉：周期循环 / 日历定点。</li>
     <li>新增「维保标准」下拉：选项取「维保标准管理」中的<strong>全部标准</strong>。</li>
-    <li>两个新条件与既有条件（编号、名称、状态、设备类型）<strong>同时填写时取交集</strong>。</li>
+    <li>两个新条件与既有条件（编号、名称、状态）<strong>同时填写时取交集</strong>。</li>
     <li>点「搜索」生效；点「重置」清空全部条件并恢复全量列表。</li>
   </ul>
 </div>
@@ -139,20 +138,6 @@ th{background:var(--pm-soft);font-weight:700;text-align:left}
     <li><strong>移动端不加筛选</strong>——移动端没有维保计划列表，本期不涉及。</li>
   </ul>
 </div>
-
-<h3>3.1 跨页共享规则 · 筛选匹配口径</h3>
-<table>
-<colgroup><col><col><col></colgroup>
-<thead><tr><th>维度</th><th>取值</th><th>说明</th></tr></thead>
-<tbody>
-<tr><td>选项来源</td><td><strong>维保标准管理全量</strong></td><td>下拉选项取「维保标准管理」列表里的全部标准名称，不是「当前列表已有的标准」去重。标准新增、改名、删除后选项随之变化。</td></tr>
-<tr><td>匹配方式</td><td><strong>精确相等</strong></td><td>选中「测试维修标准」只命中该标准，不命中名称中包含该字符串的其它标准。</td></tr>
-<tr><td>条件关系</td><td><strong>AND 取交集</strong></td><td>多个条件同时填写时取交集；任一条件为空则该维度不参与筛选。</td></tr>
-<tr><td>生效时机</td><td>点「搜索」</td><td>修改条件后不自动查询。点「重置」清空全部条件并恢复全量。</td></tr>
-<tr><td>序号</td><td>按结果连续编号</td><td>筛选后列表序号从 1 起连续编号，不保留原始行号。</td></tr>
-<tr><td>结果为空</td><td>显示「暂无数据」</td><td>列表区域展示空态占位，总数显示 <strong>0</strong>。</td></tr>
-</tbody></table>
-
 
 <h2>四、详细方案</h2>
 <table class="scheme-table">
@@ -228,11 +213,6 @@ th{background:var(--pm-soft);font-weight:700;text-align:left}
 </tr>
 </tbody></table>
 
-
-<h3>待后续确认的产品口径</h3>
-<ul class="todo-list">
-  <li><b>计划量基线与查询耗时目标</b> —— <strong>卡在：业务方 / 数据</strong>；影响：需求目标中的操作次数与耗时暂无基线，暂标「待基线确认」，不影响本期功能实现。</li>
-</ul>
 
 </main>
 </div>
