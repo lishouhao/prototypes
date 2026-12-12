@@ -187,7 +187,7 @@ th{background:var(--pm-soft);font-weight:700;text-align:left}
   <td class="fn">2.1 筛选区新增三个条件 + 列表新增列</td>
   <td class="proto">
     <img class="proto-shot" src="shots/shot1.png" alt="维保任务列表新增三个筛选条件与完成期限列" width="2404" height="1138">
-    <p class="asset-note"><a href="../index.html#task">打开可点击原型</a></p>
+    <p class="asset-note"><a href="../index.html#task" target="_blank" rel="noopener">打开可点击原型</a></p>
   </td>
   <td class="desc">
 <div class="desc-block"><b>【页面元素】</b>
@@ -209,7 +209,7 @@ th{background:var(--pm-soft);font-weight:700;text-align:left}
   <td class="fn">2.2 按维保日期区间筛选</td>
   <td class="proto">
     <img class="proto-shot" src="shots/shot2.png" alt="按维保日期区间筛选后的结果" width="2404" height="1138">
-    <p class="asset-note"><a href="../index.html#task">打开可点击原型</a></p>
+    <p class="asset-note"><a href="../index.html#task" target="_blank" rel="noopener">打开可点击原型</a></p>
   </td>
   <td class="desc">
 <div class="desc-block"><b>【页面元素】</b>
@@ -231,7 +231,7 @@ th{background:var(--pm-soft);font-weight:700;text-align:left}
   <td class="fn">2.3 按完成期限区间筛选</td>
   <td class="proto">
     <img class="proto-shot" src="shots/shot3.png" alt="按完成期限区间筛选后的结果" width="2404" height="1318">
-    <p class="asset-note"><a href="../index.html#task">打开可点击原型</a></p>
+    <p class="asset-note"><a href="../index.html#task" target="_blank" rel="noopener">打开可点击原型</a></p>
   </td>
   <td class="desc">
 <div class="desc-block"><b>【页面元素】</b>
@@ -252,7 +252,7 @@ th{background:var(--pm-soft);font-weight:700;text-align:left}
   <td class="fn">2.4 区间填写校验</td>
   <td class="proto">
     <img class="proto-shot" src="shots/shot4.png" alt="起始日期晚于结束日期时的提示" width="2580" height="660">
-    <p class="asset-note"><a href="../index.html#task">打开可点击原型</a></p>
+    <p class="asset-note"><a href="../index.html#task" target="_blank" rel="noopener">打开可点击原型</a></p>
   </td>
   <td class="desc">
 <div class="desc-block"><b>【页面元素】</b>
@@ -362,8 +362,13 @@ function initEditable(){
     el.addEventListener('blur',()=>{const changed=el.textContent.trim()!==el.getAttribute('data-original');
       if(changed){el.setAttribute('data-changed','true');el.classList.add('edited-cell');}else{el.removeAttribute('data-changed');el.classList.remove('edited-cell');}});
   });
-  /* 编辑态会吞掉链接点击：contenteditable 容器内的 <a> 单击不导航，必须逐个放行 */
-  document.querySelectorAll('#prdContent a').forEach(a=>a.setAttribute('contenteditable','false'));
+  /* 编辑态会吞掉链接点击：contenteditable 容器内的 <a> 单击不导航，必须逐个放行；
+     同时所有链接强制新页签打开，避免把 PRD 本身导航走 */
+  document.querySelectorAll('#prdContent a').forEach(a=>{
+    a.setAttribute('contenteditable','false');
+    if(!a.getAttribute('target')){a.setAttribute('target','_blank');}
+    if(!a.getAttribute('rel')){a.setAttribute('rel','noopener');}
+  });
 }
 function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.style.display='block';setTimeout(()=>t.style.display='none',2200);}
 function saveDoc(){
