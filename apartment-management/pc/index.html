@@ -84,6 +84,13 @@
   .op:hover { text-decoration: underline; }
   .op + .op { margin-left: 12px; }
 
+  /* ---------------- 房间管理 · 位置列口径 ---------------- */
+  .roomno { color: #2f6bff; cursor: pointer; }
+  .sw { display: inline-block; background: #2f6bff; color: #fff; font-size: 11.5px; line-height: 18px; padding: 0 7px 0 9px; border-radius: 10px; white-space: nowrap; }
+  .sw::after { content: ''; display: inline-block; width: 12px; height: 12px; border-radius: 50%; background: #fff; margin-left: 7px; vertical-align: -2px; }
+  .it-note { background: #f7f9ff; border: 1px solid #e3ebff; border-radius: 6px; padding: 10px 12px; font-size: 12px; color: #5a6478; line-height: 1.8; }
+  .it-note b { color: #2f6bff; }
+
   .pager { display: flex; align-items: center; justify-content: flex-end; gap: 8px; padding-top: 14px; font-size: 12.5px; color: #4b5563; }
   .pager .total { margin-right: 8px; color: #8c8c8c; }
   .pg { min-width: 26px; height: 26px; padding: 0 6px; border: 1px solid #d9d9d9; border-radius: 4px; background: #fff; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; font-size: 12.5px; }
@@ -410,7 +417,7 @@
       <div class="nav-group"><div class="nav-title"><span class="dot"></span>对内管理平台<span class="arw">⌄</span></div>
         <div class="nav-sub">公寓管理</div>
         <div class="nav-item active" data-view="workbench">工作台</div>
-        <div class="nav-item">房间管理</div>
+        <div class="nav-item" data-view="room">房间管理</div>
         <div class="nav-item" data-view="checkin">入住申请</div>
         <div class="nav-item" data-view="renew">续住申请</div>
         <div class="nav-item" data-view="checkout">退房申请</div>
@@ -458,6 +465,43 @@
           <div class="grid" id="roomGrid"></div>
         </div>
         <div class="detail" id="roomDetail"></div>
+      </div>
+
+      <!-- 房间管理（位置去根组织 + 位置列前移至主房间号前） -->
+      <div class="view scroll" id="v-room">
+        <div class="panel">
+          <div class="filter">
+            <div class="f-item"><label>主房间号</label><input placeholder="请输入"></div>
+            <div class="f-item"><label>房型</label><select><option>请选择</option><option>单人间</option><option>双人间</option><option>标准间</option><option>四人间</option></select></div>
+            <div class="f-item"><label>性别限制</label><select><option>请选择</option><option>男性</option><option>女性</option></select></div>
+            <div class="f-item"><label>入住状态</label><select><option>请选择</option><option>未入住</option><option>部分入住</option><option>已入住</option></select></div>
+            <div class="filter-actions"><button class="btn primary">搜索</button><button class="btn">重置</button></div>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="toolbar">
+            <button class="btn primary"><span class="ico">＋</span>新建房间</button>
+            <button class="btn"><span class="ico">⚙</span>管家设置</button>
+            <div class="right"><span>⟳</span><span>☷</span><span>⌕</span></div>
+          </div>
+          <div style="overflow-x:auto">
+          <table style="min-width:1180px">
+            <thead><tr>
+              <th style="width:36px"><input type="checkbox"></th>
+              <th style="width:50px">序号</th><th>位置</th><th>主房间号</th><th>房型</th><th>性别限制</th><th>入住状态</th><th>子房间数</th><th>房间价格(元)</th><th>水电表数</th><th>房间状态</th><th style="width:110px">操作</th>
+            </tr></thead>
+            <tbody id="body-room"></tbody>
+          </table>
+          </div>
+          <div class="it-note" style="margin-top:12px">
+            <b>位置列口径调整</b>：①位置值<b>去掉根组织「苏州实验室」</b>，只展示「沁园 / 楼栋 / 楼层」，如「沁园/6栋/7F」；②「位置」列由「房型」之后<b>前移至「主房间号」之前</b>。其余列、筛选、分页、导出字段不变。
+          </div>
+          <div class="pager">
+            <span class="total">共 14 条</span><select><option>10 条/页</option><option>20 条/页</option></select>
+            <span class="pg">‹</span><span class="pg on">1</span><span class="pg">2</span><span class="pg">›</span>
+            <span>前往</span><input value="1" style="width:38px;height:26px;border:1px solid #d9d9d9;border-radius:4px;text-align:center;font-family:inherit;font-size:12.5px"><span>页</span>
+          </div>
+        </div>
       </div>
 
       <!-- 2. 住户档案 -->
@@ -688,6 +732,7 @@
 ============================================================ */
 const VIEW_META = {
   workbench: { name: '工作台',   crumb: '公寓管理' },
+  room:      { name: '房间管理', crumb: '沁园服务' },
   archive:   { name: '住户档案', crumb: '住宿管理' },
   checkin:   { name: '入住申请', crumb: '住宿管理' },
   renew:     { name: '续住申请', crumb: '住宿管理' },
@@ -803,18 +848,18 @@ document.querySelectorAll('.stat').forEach(el => {
    需求 1：住户档案导出
 ============================================================ */
 const ARCHIVE = [
-  { id:'DA-20260820-0001', name:'张伟', sex:'男', no:'100201', dept:'研发中心',   proj:'SZ-Lab-001', loc:'苏州实验室/沁园/3栋/3F', room:'301', type:'单人间', start:'2026-03-01', end:'2026-12-31', out:'',           st:'已入住', tel:'13812345678', inop:'李守浩', outop:'',    why:'' },
-  { id:'DA-20260820-0002', name:'李娜', sex:'女', no:'100205', dept:'人力资源部', proj:'SZ-Lab-001', loc:'苏州实验室/沁园/3栋/3F', room:'302', type:'双人间', start:'2026-04-15', end:'2027-04-14', out:'',           st:'已入住', tel:'13901234567', inop:'李守浩', outop:'',    why:'' },
-  { id:'DA-20260820-0003', name:'陈静', sex:'女', no:'100310', dept:'财务部',     proj:'SZ-Lab-002', loc:'苏州实验室/沁园/3栋/3F', room:'303', type:'单人间', start:'2026-05-06', end:'2026-12-15', out:'',           st:'待退房', tel:'13712345678', inop:'王敏',   outop:'',    why:'换项目' },
-  { id:'DA-20260820-0004', name:'刘洋', sex:'男', no:'100412', dept:'研发中心',   proj:'SZ-Lab-001', loc:'苏州实验室/沁园/3栋/4F', room:'401', type:'四人间', start:'2026-06-01', end:'2026-11-30', out:'2026-11-30', st:'已退房', tel:'13612345678', inop:'王敏',   outop:'王敏', why:'合同到期' },
-  { id:'DA-20260820-0005', name:'赵敏', sex:'女', no:'100518', dept:'运营部',     proj:'SZ-Lab-003', loc:'苏州实验室/沁园/1栋/2F', room:'201', type:'双人间', start:'2026-02-10', end:'2027-02-09', out:'',           st:'已入住', tel:'13512345678', inop:'李守浩', outop:'',    why:'' },
-  { id:'DA-20260820-0006', name:'周琳', sex:'女', no:'100623', dept:'测试中心',   proj:'SZ-Lab-002', loc:'苏州实验室/沁园/1栋/2F', room:'202', type:'单人间', start:'2026-09-01', end:'2026-12-31', out:'2026-10-19', st:'已退房', tel:'13412345678', inop:'王敏',   outop:'王敏', why:'个人原因' },
-  { id:'DA-20260820-0007', name:'孙浩', sex:'男', no:'100707', dept:'研发中心',   proj:'SZ-Lab-001', loc:'苏州实验室/沁园/3栋/4F', room:'402', type:'四人间', start:'2026-09-15', end:'2027-09-14', out:'',           st:'已入住', tel:'13312345678', inop:'李守浩', outop:'',    why:'' },
-  { id:'DA-20260820-0008', name:'吴倩', sex:'女', no:'100808', dept:'设计部',     proj:'SZ-Lab-004', loc:'苏州实验室/沁园/5栋/1F', room:'105', type:'单人间', start:'2026-12-15', end:'2027-12-14', out:'',           st:'待入住', tel:'13212345678', inop:'',       outop:'',    why:'' },
-  { id:'DA-20260820-0009', name:'郑凯', sex:'男', no:'100902', dept:'研发中心',   proj:'SZ-Lab-001', loc:'苏州实验室/沁园/5栋/1F', room:'106', type:'双人间', start:'2026-07-01', end:'2026-12-20', out:'',           st:'待退房', tel:'13112345678', inop:'王敏',   outop:'',    why:'调岗' },
-  { id:'DA-20260820-0010', name:'冯雪', sex:'女', no:'101005', dept:'行政部',     proj:'SZ-Lab-003', loc:'苏州实验室/沁园/1栋/3F', room:'301', type:'单人间', start:'2026-08-01', end:'2027-07-31', out:'',           st:'已入住', tel:'13012345678', inop:'李守浩', outop:'',    why:'' },
-  { id:'DA-20260820-0011', name:'黄磊', sex:'男', no:'101112', dept:'测试中心',   proj:'SZ-Lab-002', loc:'苏州实验室/沁园/3栋/2F', room:'208', type:'四人间', start:'2026-10-10', end:'2026-12-01', out:'2026-12-01', st:'已退房', tel:'18912345678', inop:'王敏',   outop:'王敏', why:'提前退租' },
-  { id:'DA-20260820-0012', name:'许静', sex:'女', no:'101208', dept:'运营部',     proj:'SZ-Lab-004', loc:'苏州实验室/沁园/5栋/2F', room:'210', type:'双人间', start:'2026-11-20', end:'2027-11-19', out:'',           st:'已入住', tel:'18812345678', inop:'李守浩', outop:'',    why:'' }
+  { id:'DA-20260820-0001', name:'张伟', sex:'男', no:'100201', dept:'研发中心',   proj:'SZ-Lab-001', loc:'沁园/3栋/3F', room:'301', type:'单人间', start:'2026-03-01', end:'2026-12-31', out:'',           st:'已入住', tel:'13812345678', inop:'李守浩', outop:'',    why:'' },
+  { id:'DA-20260820-0002', name:'李娜', sex:'女', no:'100205', dept:'人力资源部', proj:'SZ-Lab-001', loc:'沁园/3栋/3F', room:'302', type:'双人间', start:'2026-04-15', end:'2027-04-14', out:'',           st:'已入住', tel:'13901234567', inop:'李守浩', outop:'',    why:'' },
+  { id:'DA-20260820-0003', name:'陈静', sex:'女', no:'100310', dept:'财务部',     proj:'SZ-Lab-002', loc:'沁园/3栋/3F', room:'303', type:'单人间', start:'2026-05-06', end:'2026-12-15', out:'',           st:'待退房', tel:'13712345678', inop:'王敏',   outop:'',    why:'换项目' },
+  { id:'DA-20260820-0004', name:'刘洋', sex:'男', no:'100412', dept:'研发中心',   proj:'SZ-Lab-001', loc:'沁园/3栋/4F', room:'401', type:'四人间', start:'2026-06-01', end:'2026-11-30', out:'2026-11-30', st:'已退房', tel:'13612345678', inop:'王敏',   outop:'王敏', why:'合同到期' },
+  { id:'DA-20260820-0005', name:'赵敏', sex:'女', no:'100518', dept:'运营部',     proj:'SZ-Lab-003', loc:'沁园/1栋/2F', room:'201', type:'双人间', start:'2026-02-10', end:'2027-02-09', out:'',           st:'已入住', tel:'13512345678', inop:'李守浩', outop:'',    why:'' },
+  { id:'DA-20260820-0006', name:'周琳', sex:'女', no:'100623', dept:'测试中心',   proj:'SZ-Lab-002', loc:'沁园/1栋/2F', room:'202', type:'单人间', start:'2026-09-01', end:'2026-12-31', out:'2026-10-19', st:'已退房', tel:'13412345678', inop:'王敏',   outop:'王敏', why:'个人原因' },
+  { id:'DA-20260820-0007', name:'孙浩', sex:'男', no:'100707', dept:'研发中心',   proj:'SZ-Lab-001', loc:'沁园/3栋/4F', room:'402', type:'四人间', start:'2026-09-15', end:'2027-09-14', out:'',           st:'已入住', tel:'13312345678', inop:'李守浩', outop:'',    why:'' },
+  { id:'DA-20260820-0008', name:'吴倩', sex:'女', no:'100808', dept:'设计部',     proj:'SZ-Lab-004', loc:'沁园/5栋/1F', room:'105', type:'单人间', start:'2026-12-15', end:'2027-12-14', out:'',           st:'待入住', tel:'13212345678', inop:'',       outop:'',    why:'' },
+  { id:'DA-20260820-0009', name:'郑凯', sex:'男', no:'100902', dept:'研发中心',   proj:'SZ-Lab-001', loc:'沁园/5栋/1F', room:'106', type:'双人间', start:'2026-07-01', end:'2026-12-20', out:'',           st:'待退房', tel:'13112345678', inop:'王敏',   outop:'',    why:'调岗' },
+  { id:'DA-20260820-0010', name:'冯雪', sex:'女', no:'101005', dept:'行政部',     proj:'SZ-Lab-003', loc:'沁园/1栋/3F', room:'301', type:'单人间', start:'2026-08-01', end:'2027-07-31', out:'',           st:'已入住', tel:'13012345678', inop:'李守浩', outop:'',    why:'' },
+  { id:'DA-20260820-0011', name:'黄磊', sex:'男', no:'101112', dept:'测试中心',   proj:'SZ-Lab-002', loc:'沁园/3栋/2F', room:'208', type:'四人间', start:'2026-10-10', end:'2026-12-01', out:'2026-12-01', st:'已退房', tel:'18912345678', inop:'王敏',   outop:'王敏', why:'提前退租' },
+  { id:'DA-20260820-0012', name:'许静', sex:'女', no:'101208', dept:'运营部',     proj:'SZ-Lab-004', loc:'沁园/5栋/2F', room:'210', type:'双人间', start:'2026-11-20', end:'2027-11-19', out:'',           st:'已入住', tel:'18812345678', inop:'李守浩', outop:'',    why:'' }
 ];
 
 const ARC_ST = { '已入住':'in', '待入住':'pre', '待退房':'leave', '已退房':'none' };
@@ -951,7 +996,7 @@ function submitCheckin() {
    账单管理 + 首月水电补偿（按系统真实界面还原）
 ============================================================ */
 const BILLS = [
-  { no:'00693-202611-0001', person:'张伟', code:'00693', room:'301', loc:'苏州实验室/沁园/3栋/3F 301',
+  { no:'00693-202611-0001', person:'张伟', code:'00693', room:'301', loc:'沁园/3栋/3F 301',
     month:'2026-11', period:'2026-11-01 ~ 2026-11-30', amount:'795.57', st:'未缴费', pub:'已发布',
     gen:'2026-11-10 14:20:31', pay:'',
     fees:[{ nm:'电费', ic:'⚡', q:'131.40 度', a:'¥72.27' },
@@ -961,7 +1006,7 @@ const BILLS = [
             rows:[['修改前金额','127.41 元'],['修改后金额','123.30 元'],['调整原因','首月水费补偿，冷水 1.00 吨（4.11 元）']] },
           { t:'金额修改', tm:'2026-11-10 14:20:31', by:'系统自动',
             rows:[['修改前金额','640.00 元'],['修改后金额','600.00 元'],['调整原因','首月水费补偿，热水 1.00 吨（40.00 元）']] }] },
-  { no:'00578-202611-0002', person:'李娜', code:'00578', room:'302', loc:'苏州实验室/沁园/3栋/3F 302',
+  { no:'00578-202611-0002', person:'李娜', code:'00578', room:'302', loc:'沁园/3栋/3F 302',
     month:'2026-11', period:'2026-11-01 ~ 2026-11-30', amount:'5.50', st:'已缴费', pub:'已发布',
     gen:'2026-11-10 14:20:32', pay:'2026-11-11 09:12:05',
     fees:[{ nm:'电费', ic:'⚡', q:'10.00 度', a:'¥5.50' },
@@ -971,7 +1016,7 @@ const BILLS = [
             rows:[['修改前金额','1.23 元'],['修改后金额','0.00 元'],['调整原因','首月水费补偿，冷水 0.50 吨（2.06 元）；实际费用低于补偿额，按 1.23 元封顶全额扣减，不产生负数']] },
           { t:'金额修改', tm:'2026-11-10 14:20:32', by:'系统自动',
             rows:[['修改前金额','8.00 元'],['修改后金额','0.00 元'],['调整原因','首月水费补偿，热水 0.50 吨（20.00 元）；实际费用低于补偿额，按 8.00 元封顶全额扣减，不产生负数']] }] },
-  { no:'00617-202611-0003', person:'陈静', code:'00617', room:'303', loc:'苏州实验室/沁园/3栋/3F 303',
+  { no:'00617-202611-0003', person:'陈静', code:'00617', room:'303', loc:'沁园/3栋/3F 303',
     month:'2026-11', period:'2026-11-01 ~ 2026-11-30', amount:'292.27', st:'未缴费', pub:'已发布',
     gen:'2026-11-10 14:20:33', pay:'',
     fees:[{ nm:'电费', ic:'⚡', q:'131.40 度', a:'¥72.27' },
@@ -981,7 +1026,7 @@ const BILLS = [
             rows:[['修改前金额','1.23 元'],['修改后金额','0.00 元'],['调整原因','首月水费补偿，冷水 0.50 吨（2.06 元）；实际费用低于补偿额，按 1.23 元封顶全额扣减']] },
           { t:'金额修改', tm:'2026-11-10 14:20:33', by:'系统自动',
             rows:[['修改前金额','240.00 元'],['修改后金额','220.00 元'],['调整原因','首月水费补偿，热水 0.50 吨（20.00 元）']] }] },
-  { no:'00477-202611-0004', person:'刘洋', code:'00477', room:'401', loc:'苏州实验室/沁园/4栋/1F 401',
+  { no:'00477-202611-0004', person:'刘洋', code:'00477', room:'401', loc:'沁园/4栋/1F 401',
     month:'2026-11', period:'2026-11-01 ~ 2026-11-30', amount:'158.44', st:'未缴费', pub:'已发布',
     gen:'2026-11-10 14:20:34', pay:'',
     fees:[{ nm:'电费', ic:'⚡', q:'131.40 度', a:'¥72.27' },
@@ -991,13 +1036,13 @@ const BILLS = [
             rows:[['修改前金额','10.28 元'],['修改后金额','6.17 元'],['调整原因','首月水费补偿，冷水 1.00 吨（4.11 元）；四人间当月仅 1 人入住']] },
           { t:'金额修改', tm:'2026-11-10 14:20:34', by:'系统自动',
             rows:[['修改前金额','120.00 元'],['修改后金额','80.00 元'],['调整原因','首月水费补偿，热水 1.00 吨（40.00 元）；四人间当月仅 1 人入住']] }] },
-  { no:'00022-202611-0005', person:'赵敏', code:'00022', room:'305', loc:'苏州实验室/沁园/3栋/4F 305',
+  { no:'00022-202611-0005', person:'赵敏', code:'00022', room:'305', loc:'沁园/3栋/4F 305',
     month:'2026-11', period:'2026-11-01 ~ 2026-11-30', amount:'265.15', st:'未缴费', pub:'已发布',
     gen:'2026-11-10 14:20:35', pay:'',
     fees:[{ nm:'电费', ic:'⚡', q:'131.40 度', a:'¥72.27' },
           { nm:'冷水费', ic:'💧', q:'8.00 吨', a:'¥32.88' },
           { nm:'热水费', ic:'🔥', q:'4.00 吨', a:'¥160.00' }], logs:[] },
-  { no:'00015-202610-0006', person:'周琳', code:'00015', room:'306', loc:'苏州实验室/沁园/3栋/4F 306',
+  { no:'00015-202610-0006', person:'周琳', code:'00015', room:'306', loc:'沁园/3栋/4F 306',
     month:'2026-10', period:'2026-10-01 ~ 2026-10-19', amount:'26.86', st:'已缴费', pub:'已发布',
     gen:'2026-10-19 17:40:12', pay:'2026-10-19 18:02:44',
     fees:[{ nm:'电费', ic:'⚡', q:'5.00 度', a:'¥2.75' },
@@ -1005,7 +1050,7 @@ const BILLS = [
           { nm:'热水费', ic:'🔥', q:'0.50 吨', a:'¥20.00' }],
     logs:[{ t:'金额修改', tm:'2026-10-19 17:40:12', by:'系统自动',
             rows:[['修改前金额','68.22 元'],['修改后金额','24.11 元'],['调整原因','首月水费补偿，冷水 1.00 吨、热水 1.00 吨；当月入住当月退房，退房日出账']] }] },
-  { no:'00023-202610-0007', person:'孙浩', code:'00023', room:'307', loc:'苏州实验室/沁园/3栋/4F 307',
+  { no:'00023-202610-0007', person:'孙浩', code:'00023', room:'307', loc:'沁园/3栋/4F 307',
     month:'2026-10', period:'2026-10-01 ~ 2026-10-25', amount:'142.54', st:'未缴费', pub:'未发布',
     gen:'2026-10-25 17:40:36', pay:'',
     fees:[{ nm:'电费', ic:'⚡', q:'131.40 度', a:'¥72.27' },
@@ -1115,9 +1160,9 @@ const APP_CHECKOUT = [
 
 /* 待退房住户（办理退房入口） */
 const APP_HANDLE = [
-  { name:'张伟',   no:'100201', sex:'男', tel:'138 0000 1234', dept:'研发中心',     room:'1001',  loc:'苏州实验室/沁园/1栋/10F', type:'单人间', in:'2024-05-01', out:'2024-05-20', st:'待退房', overdue:true  },
-  { name:'李娜',   no:'100205', sex:'女', tel:'139 1234 5678', dept:'人力资源部',   room:'2205',  loc:'苏州实验室/沁园/2栋/20F', type:'双人间', in:'2024-04-15', out:'2024-05-25', st:'待退房', overdue:false },
-  { name:'王小明', no:'100312', sex:'男', tel:'135 6666 8888', dept:'测试中心',     room:'1503',  loc:'苏州实验室/沁园/1栋/5F',  type:'四人间', in:'2024-03-01', out:'2024-05-25', st:'待退房', overdue:false }
+  { name:'张伟',   no:'100201', sex:'男', tel:'138 0000 1234', dept:'研发中心',     room:'1001',  loc:'沁园/1栋/10F', type:'单人间', in:'2024-05-01', out:'2024-05-20', st:'待退房', overdue:true  },
+  { name:'李娜',   no:'100205', sex:'女', tel:'139 1234 5678', dept:'人力资源部',   room:'2205',  loc:'沁园/2栋/20F', type:'双人间', in:'2024-04-15', out:'2024-05-25', st:'待退房', overdue:false },
+  { name:'王小明', no:'100312', sex:'男', tel:'135 6666 8888', dept:'测试中心',     room:'1503',  loc:'沁园/1栋/5F',  type:'四人间', in:'2024-03-01', out:'2024-05-25', st:'待退房', overdue:false }
 ];
 
 let appSelHandle = 0;
@@ -1304,7 +1349,7 @@ const APP_VIEWS = {
         <div class="ph-card-title">申请信息</div>
         ${phRow('房间类型', '四人间（600元/月）')}
         ${phRow('房间号码', 'A-115-3')}
-        ${phRow('宿舍楼栋', '苏州实验室/沁园/3栋/1F')}
+        ${phRow('宿舍楼栋', '沁园/3栋/1F')}
         ${phRow('住宿日期', '2026-10-26 ~ 2027-03-31')}
       </div>
       <div class="ph-card">
@@ -1478,30 +1523,30 @@ const APPROVALS = {
     label: '入住申请',
     flow: '入住申请审批流程',
     rows: [
-      { bill:'CKI-2026120500001', who:'李守浩', sex:'男', no:'23232',    dept:'苏州实验室·项目部', type:'项目研究生', a:'2026-12-01', b:'2026-12-31', room:'',       roomType:'双人间', loc:'苏州实验室/片区2栋/13F', tel:'15601691300', staff:'陈建国（A1001）', note:'', st:'待审批', time:'2026-12-05 09:12' },
-      { bill:'CKI-2026120600002', who:'张三丰', sex:'男', no:'D00319',   dept:'苏州实验室·运维部', type:'在册研究生', a:'2026-12-10', b:'2027-12-09', room:'1107-1', roomType:'四人间', loc:'苏州实验室/片区2栋/11F', tel:'13812345678', staff:'王秀兰（A1002）', note:'', st:'待审批', time:'2026-12-06 14:30' },
-      { bill:'CKI-2026110200003', who:'王小明', sex:'男', no:'100312',   dept:'研发中心',          type:'项目研究生', a:'2026-11-01', b:'2027-10-31', room:'303',    roomType:'双人间', loc:'苏州实验室/片区1栋/3F',  tel:'13712345678', staff:'陈建国（A1001）', note:'', st:'已通过', time:'2026-11-02 10:05' },
-      { bill:'CKI-2026101600004', who:'李娜',   sex:'女', no:'100205',   dept:'人力资源部',        type:'实习生',     a:'2026-10-15', b:'2027-10-14', room:'302',    roomType:'双人间', loc:'苏州实验室/片区1栋/3F',  tel:'13901234567', staff:'许志强（A1003）', note:'', st:'已通过', time:'2026-10-16 16:40' },
-      { bill:'CKI-2026120400005', who:'赵强',   sex:'男', no:'D00420',   dept:'测试中心',          type:'项目研究生', a:'2026-12-20', b:'2027-12-19', room:'',       roomType:'四人间', loc:'苏州实验室/片区2栋/13F', tel:'13512345678', staff:'王秀兰（A1002）', note:'', st:'已拒绝', time:'2026-12-04 11:22' },
-      { bill:'CKI-2026090100006', who:'孙悦',   sex:'女', no:'100620',   dept:'运营部',            type:'实习生',     a:'2026-09-01', b:'2027-08-31', room:'201',    roomType:'单人间', loc:'苏州实验室/片区1栋/2F',  tel:'13412345678', staff:'陈建国（A1001）', note:'', st:'已取消', time:'2026-09-01 08:50' },
-      { bill:'CKI-2026111500007', who:'周涛',   sex:'男', no:'100710',   dept:'设计部',            type:'项目研究生', a:'2026-11-15', b:'2027-11-14', room:'105',    roomType:'双人间', loc:'苏州实验室/片区1栋/1F',  tel:'13312345678', staff:'许志强（A1003）', note:'', st:'已通过', time:'2026-11-15 09:30' },
-      { bill:'CKI-2026120700008', who:'吴迪',   sex:'男', no:'100808',   dept:'行政部',            type:'在册研究生', a:'2026-12-05', b:'2027-12-04', room:'',       roomType:'单人间', loc:'苏州实验室/片区2栋/2F',  tel:'13212345678', staff:'王秀兰（A1002）', note:'', st:'待审批', time:'2026-12-07 15:18' }
+      { bill:'CKI-2026120500001', who:'李守浩', sex:'男', no:'23232',    dept:'苏州实验室·项目部', type:'项目研究生', a:'2026-12-01', b:'2026-12-31', room:'',       roomType:'双人间', loc:'片区2栋/13F', tel:'15601691300', staff:'陈建国（A1001）', note:'', st:'待审批', time:'2026-12-05 09:12' },
+      { bill:'CKI-2026120600002', who:'张三丰', sex:'男', no:'D00319',   dept:'苏州实验室·运维部', type:'在册研究生', a:'2026-12-10', b:'2027-12-09', room:'1107-1', roomType:'四人间', loc:'片区2栋/11F', tel:'13812345678', staff:'王秀兰（A1002）', note:'', st:'待审批', time:'2026-12-06 14:30' },
+      { bill:'CKI-2026110200003', who:'王小明', sex:'男', no:'100312',   dept:'研发中心',          type:'项目研究生', a:'2026-11-01', b:'2027-10-31', room:'303',    roomType:'双人间', loc:'片区1栋/3F',  tel:'13712345678', staff:'陈建国（A1001）', note:'', st:'已通过', time:'2026-11-02 10:05' },
+      { bill:'CKI-2026101600004', who:'李娜',   sex:'女', no:'100205',   dept:'人力资源部',        type:'实习生',     a:'2026-10-15', b:'2027-10-14', room:'302',    roomType:'双人间', loc:'片区1栋/3F',  tel:'13901234567', staff:'许志强（A1003）', note:'', st:'已通过', time:'2026-10-16 16:40' },
+      { bill:'CKI-2026120400005', who:'赵强',   sex:'男', no:'D00420',   dept:'测试中心',          type:'项目研究生', a:'2026-12-20', b:'2027-12-19', room:'',       roomType:'四人间', loc:'片区2栋/13F', tel:'13512345678', staff:'王秀兰（A1002）', note:'', st:'已拒绝', time:'2026-12-04 11:22' },
+      { bill:'CKI-2026090100006', who:'孙悦',   sex:'女', no:'100620',   dept:'运营部',            type:'实习生',     a:'2026-09-01', b:'2027-08-31', room:'201',    roomType:'单人间', loc:'片区1栋/2F',  tel:'13412345678', staff:'陈建国（A1001）', note:'', st:'已取消', time:'2026-09-01 08:50' },
+      { bill:'CKI-2026111500007', who:'周涛',   sex:'男', no:'100710',   dept:'设计部',            type:'项目研究生', a:'2026-11-15', b:'2027-11-14', room:'105',    roomType:'双人间', loc:'片区1栋/1F',  tel:'13312345678', staff:'许志强（A1003）', note:'', st:'已通过', time:'2026-11-15 09:30' },
+      { bill:'CKI-2026120700008', who:'吴迪',   sex:'男', no:'100808',   dept:'行政部',            type:'在册研究生', a:'2026-12-05', b:'2027-12-04', room:'',       roomType:'单人间', loc:'片区2栋/2F',  tel:'13212345678', staff:'王秀兰（A1002）', note:'', st:'待审批', time:'2026-12-07 15:18' }
     ]
   },
   renew: {
     label: '续住申请',
     flow: '续住申请审批流程',
     rows: [
-      { bill:'CXT-20261208-000809-092737', who:'罗思思', sex:'女', no:'00617',  loc:'苏州实验室/沁园/3栋/4F', room:'607-1', a:'2026-12-08', b:'2027-12-08', why:'暂时没找到合同起始的日子', st:'已通过', time:'2026-12-08 09:27', staff:'陈建国（A1001）' },
-      { bill:'CXT-20261208-000809-092353', who:'罗思思', sex:'女', no:'00617',  loc:'苏州实验室/沁园/3栋/4F', room:'607-1', a:'2026-12-08', b:'2027-12-09', why:'暂时没找到合同起始的日子', st:'已取消', time:'2026-12-08 09:23', staff:'陈建国（A1001）' },
-      { bill:'CXT-20261208-000823-091802', who:'李新',   sex:'男', no:'00652',  loc:'苏州实验室/沁园/3栋/4F', room:'902-1', a:'2026-12-31', b:'2027-12-31', why:'无需续住',                 st:'已通过', time:'2026-12-08 09:18', staff:'陈建国（A1001）' },
-      { bill:'CXT-20261201-000620-200215', who:'吴昊林', sex:'男', no:'00623',  loc:'苏州实验室/沁园/2栋/4F', room:'604-1', a:'2026-12-17', b:'2027-12-18', why:'工作',                     st:'已取消', time:'2026-12-01 20:02', staff:'王秀兰（A1002）' },
-      { bill:'CXT-20261207-007091-163015', who:'贾鑫',   sex:'男', no:'D00318', loc:'苏州实验室/沁园/1栋/3F', room:'901-1', a:'2026-09-11', b:'2026-12-10', why:'过渡',                     st:'已拒绝', time:'2026-12-07 16:30', staff:'许志强（A1003）' },
-      { bill:'CXT-20261205-006304-161201', who:'肖小清', sex:'男', no:'526019', loc:'苏州实验室/沁园/3栋/2F', room:'808-2', a:'2026-12-30', b:'2027-06-31', why:'项目实习企定到期',         st:'审批中', time:'2026-12-05 16:12', staff:'陈建国（A1001）' },
-      { bill:'CXT-20261201-000633-150221', who:'孟威',   sex:'男', no:'529129', loc:'苏州实验室/沁园/1栋/1F', room:'101-3', a:'2026-11-30', b:'2027-02-28', why:'继续完成项目',             st:'已通过', time:'2026-12-01 15:02', staff:'许志强（A1003）' },
-      { bill:'CXT-20261130-007139-161747', who:'张五一', sex:'男', no:'520331', loc:'苏州实验室/沁园/2栋/4F', room:'601-4', a:'2026-11-30', b:'2026-11-30', why:'完成研究任务',             st:'已通过', time:'2026-11-30 16:17', staff:'王秀兰（A1002）' },
-      { bill:'CXT-20261201-006789-153753', who:'谢锦涛', sex:'男', no:'00614',  loc:'苏州实验室/沁园/2栋/4F', room:'601-1', a:'2026-12-02', b:'2027-06-02', why:'继续',                     st:'已通过', time:'2026-12-01 15:37', staff:'王秀兰（A1002）' },
-      { bill:'CXT-20261130-006758-130539', who:'辛晓勇', sex:'男', no:'00615',  loc:'苏州实验室/沁园/2栋/4F', room:'604-2', a:'2026-12-01', b:'2028-06-01', why:'工作期间住',               st:'已通过', time:'2026-11-30 13:05', staff:'王秀兰（A1002）' }
+      { bill:'CXT-20261208-000809-092737', who:'罗思思', sex:'女', no:'00617',  loc:'沁园/3栋/4F', room:'607-1', a:'2026-12-08', b:'2027-12-08', why:'暂时没找到合同起始的日子', st:'已通过', time:'2026-12-08 09:27', staff:'陈建国（A1001）' },
+      { bill:'CXT-20261208-000809-092353', who:'罗思思', sex:'女', no:'00617',  loc:'沁园/3栋/4F', room:'607-1', a:'2026-12-08', b:'2027-12-09', why:'暂时没找到合同起始的日子', st:'已取消', time:'2026-12-08 09:23', staff:'陈建国（A1001）' },
+      { bill:'CXT-20261208-000823-091802', who:'李新',   sex:'男', no:'00652',  loc:'沁园/3栋/4F', room:'902-1', a:'2026-12-31', b:'2027-12-31', why:'无需续住',                 st:'已通过', time:'2026-12-08 09:18', staff:'陈建国（A1001）' },
+      { bill:'CXT-20261201-000620-200215', who:'吴昊林', sex:'男', no:'00623',  loc:'沁园/2栋/4F', room:'604-1', a:'2026-12-17', b:'2027-12-18', why:'工作',                     st:'已取消', time:'2026-12-01 20:02', staff:'王秀兰（A1002）' },
+      { bill:'CXT-20261207-007091-163015', who:'贾鑫',   sex:'男', no:'D00318', loc:'沁园/1栋/3F', room:'901-1', a:'2026-09-11', b:'2026-12-10', why:'过渡',                     st:'已拒绝', time:'2026-12-07 16:30', staff:'许志强（A1003）' },
+      { bill:'CXT-20261205-006304-161201', who:'肖小清', sex:'男', no:'526019', loc:'沁园/3栋/2F', room:'808-2', a:'2026-12-30', b:'2027-06-31', why:'项目实习企定到期',         st:'审批中', time:'2026-12-05 16:12', staff:'陈建国（A1001）' },
+      { bill:'CXT-20261201-000633-150221', who:'孟威',   sex:'男', no:'529129', loc:'沁园/1栋/1F', room:'101-3', a:'2026-11-30', b:'2027-02-28', why:'继续完成项目',             st:'已通过', time:'2026-12-01 15:02', staff:'许志强（A1003）' },
+      { bill:'CXT-20261130-007139-161747', who:'张五一', sex:'男', no:'520331', loc:'沁园/2栋/4F', room:'601-4', a:'2026-11-30', b:'2026-11-30', why:'完成研究任务',             st:'已通过', time:'2026-11-30 16:17', staff:'王秀兰（A1002）' },
+      { bill:'CXT-20261201-006789-153753', who:'谢锦涛', sex:'男', no:'00614',  loc:'沁园/2栋/4F', room:'601-1', a:'2026-12-02', b:'2027-06-02', why:'继续',                     st:'已通过', time:'2026-12-01 15:37', staff:'王秀兰（A1002）' },
+      { bill:'CXT-20261130-006758-130539', who:'辛晓勇', sex:'男', no:'00615',  loc:'沁园/2栋/4F', room:'604-2', a:'2026-12-01', b:'2028-06-01', why:'工作期间住',               st:'已通过', time:'2026-11-30 13:05', staff:'王秀兰（A1002）' }
     ]
   },
   checkout: {
@@ -1782,7 +1827,26 @@ function showToast(msg) {
   toastTimer = setTimeout(() => toast.classList.remove('on'), 2800);
 }
 
+/* ============================================================
+   房间管理列表：位置去根组织（苏州实验室）+ 位置列前移至主房间号前
+   数据按系统截图「房间管理 · 共 14 条」首页 10 行转录
+============================================================ */
+const ROOM_LIST = [
+  ['沁园/6栋/7F','704'], ['沁园/6栋/7F','703'], ['沁园/6栋/7F','702'], ['沁园/6栋/7F','701'],
+  ['沁园/6栋/6F','620'], ['沁园/6栋/6F','619'], ['沁园/6栋/6F','618'], ['沁园/6栋/6F','617'],
+  ['沁园/6栋/6F','616'], ['沁园/6栋/6F','615']
+];
+function renderRoomList() {
+  document.getElementById('body-room').innerHTML = ROOM_LIST.map((r, i) => `<tr>
+    <td><input type="checkbox"></td><td>${i + 1}</td><td>${r[0]}</td>
+    <td><span class="roomno">${r[1]}</span></td><td>单人间</td><td>男性</td>
+    <td><span class="tag none">未入住</span></td><td>1</td><td>¥700</td><td>3</td>
+    <td><span class="sw">上线</span></td>
+    <td><span class="op">详情</span><span class="op">编辑</span></td></tr>`).join('');
+}
+
 renderRooms();
+renderRoomList();
 renderApproval('checkin');
 renderApproval('renew');
 renderApproval('checkout');
