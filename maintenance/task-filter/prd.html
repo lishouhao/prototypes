@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>维保任务列表筛选 · 产品需求文档（PRD）</title>
+<style>
+:root{
+  --pm-accent:#4165EC;
+  --pm-ink:#1f2937;
+  --pm-heading:color-mix(in srgb, var(--pm-accent) 38%, #1f2937);
+  --pm-line:color-mix(in srgb, var(--pm-accent) 13%, #fff);
+  --pm-soft:color-mix(in srgb, var(--pm-accent) 9%, #fff);
+  --panel-w:520px;
+}
+*{box-sizing:border-box}
+body{font-family:"Microsoft YaHei","微软雅黑","PingFang SC","Hiragino Sans GB","Noto Sans CJK SC",sans-serif;color:var(--pm-ink);margin:0;background:#f5f6fa;line-height:1.6}
+.wrap{max-width:1400px;margin:0 auto;padding:28px 32px 120px}
+/* 全局交互骨架样式（不随一键复制带走）*/
+.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.topbar .tag{background:var(--pm-accent);color:#fff;font-size:12px;padding:4px 10px;border-radius:20px}
+.fab-group{position:fixed;right:28px;bottom:28px;display:flex;gap:10px;z-index:50}
+body.dual-pane .fab-group{right:calc(var(--panel-w) + 28px)}
+.fab-group button{background:var(--pm-accent);color:#fff;border:none;border-radius:24px;padding:11px 18px;font-size:14px;cursor:pointer;box-shadow:0 6px 18px rgba(65,101,236,.35)}
+.fab-group button.ghost{background:#fff;color:var(--pm-accent);border:1px solid var(--pm-accent)}
+.copy-all{position:fixed;left:28px;bottom:28px;z-index:50;background:#fff;color:var(--pm-ink);border:1px solid var(--pm-line);border-radius:24px;padding:10px 16px;font-size:13px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.08)}
+.prototype-sidebar{position:fixed;right:0;top:0;height:100vh;width:var(--panel-w);background:#1a1a2e;color:#e8e6ff;display:none;flex-direction:column;z-index:60;box-shadow:-6px 0 24px rgba(0,0,0,.25)}
+body.dual-pane .prototype-sidebar{display:flex}
+body.dual-pane{margin:0!important;padding-right:calc(var(--panel-w) + 36px)}
+.sidebar-header{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;font-weight:700;border-bottom:1px solid rgba(255,255,255,.1)}
+.sidebar-header .x{cursor:pointer;background:none;border:none;color:#e8e6ff;font-size:18px}
+.preview-context{padding:10px 18px;font-size:12px;color:#b9b5e0;border-bottom:1px solid rgba(255,255,255,.08)}
+.page-selector{padding:10px 18px;border-bottom:1px solid rgba(255,255,255,.08)}
+.page-selector select{width:100%;padding:8px;border-radius:6px;border:1px solid rgba(255,255,255,.2);background:#24244a;color:#e8e6ff}
+.preview-zoom{display:flex;align-items:center;gap:6px;padding:8px 16px;border-bottom:1px solid rgba(255,255,255,.08)}
+.preview-zoom button{background:rgba(255,255,255,.08);color:#e8e6ff;border:1px solid rgba(255,255,255,.16);border-radius:6px;padding:3px 10px;font-size:12px;cursor:pointer;line-height:1.6}
+.preview-zoom button:hover{background:rgba(255,255,255,.18)}
+.preview-zoom #previewZoomLabel{min-width:82px;text-align:center;font-size:12px;color:#b9b5e0;font-variant-numeric:tabular-nums}
+.device-shell{flex:1;min-height:0;overflow:auto;display:flex;align-items:flex-start;justify-content:center;padding:16px}
+.device-wrapper{flex:0 0 auto}
+.device-shell iframe{transform-origin:top left;border:none;background:#fff}
+.prototype-resizer{position:absolute;left:0;top:0;width:5px;height:100%;cursor:col-resize;background:transparent}
+.prototype-resizer:hover{background:rgba(65,101,236,.4)}
+[contenteditable="true"]:focus{outline:2px solid var(--pm-accent);outline-offset:2px;background:#fff}
+[contenteditable="true"].edited-cell{background:#eafbe7}
+.toast{position:fixed;top:20px;left:50%;transform:translateX(-50%);background:var(--pm-ink);color:#fff;padding:10px 18px;border-radius:8px;z-index:200;display:none}
+</style>
+</head>
+<body>
+<div class="topbar"><span class="tag">edu-pm-workflow · PRD</span><span style="font-size:12px;color:#888">列表筛选 · 2026-12-12</span></div>
+<div class="wrap">
+<main id="prdContent">
+<style>
+.doc-title{font-size:30px;font-weight:800;color:var(--pm-heading);margin:8px 0 4px}
+.doc-sub{color:#6b7280;font-size:14px;margin:0 0 26px}
+#prdContent h2{font-size:21px;font-weight:800;color:var(--pm-heading);border-left:5px solid var(--pm-accent);padding-left:12px;margin:34px 0 16px}
+#prdContent h3{font-size:16px;font-weight:700;color:var(--pm-heading);margin:22px 0 10px}
+#prdContent p{margin:8px 0}
+table{width:100%;border-collapse:collapse;table-layout:fixed;background:#fff;margin:12px 0}
+th,td{border:1px solid var(--pm-line);padding:10px 12px;word-break:break-word;vertical-align:top;font-size:14px}
+th{background:var(--pm-soft);font-weight:700;text-align:left}
+.meta-table col:first-child{width:160px}
+.version-table col{width:auto}
+.version-table col:nth-child(1){width:90px}.version-table col:nth-child(2){width:120px}.version-table col:nth-child(3){width:120px}
+.goal-table col{width:auto}
+.overview-table th,.overview-table td{font-size:14px}
+.scheme-table col.c-mod{width:100px}.scheme-table col.c-fn{width:120px}.scheme-table col.c-proto{width:360px}
+.scope-card,.risk-card{border:1px solid var(--pm-line);border-radius:8px;padding:12px 16px;margin:10px 0;background:#fff}
+.scope-card b{color:var(--pm-accent)}.risk-card b{color:#b45309}
+.scope-card ul,.risk-card ul{margin:8px 0 0;padding-left:22px}
+.source-note{color:#6b7280;font-size:13px;font-style:italic}
+.alert{background:#fff7e6;border-left:4px solid #f59e0b;padding:10px 14px;border-radius:4px;margin:12px 0}
+.desc-block{margin:0 0 12px}
+.desc-block b{color:var(--pm-accent)}
+.desc-block p{margin:4px 0 4px 2px}
+.asset-note{font-size:12px;color:var(--pm-accent);margin-top:6px}
+.proto-shot{max-width:100%;height:auto;border:1px solid var(--pm-line);border-radius:4px}
+.seq-code{background:#1f2937;color:#e5e7eb;padding:14px;border-radius:8px;overflow:auto;font-size:13px}
+.todo-list li{margin:8px 0}
+</style>
+
+<h1 class="doc-title">维保任务列表筛选 · 产品需求文档（PRD）</h1>
+<p class="doc-sub">维保管理人员 · 桌面管理端 · V1.0</p>
+
+<h2>📋 项目信息</h2>
+<table class="meta-table"><tbody>
+<tr><td>项目名称</td><td>苏州实验室智慧园区 · 设备维保 · 维保任务列表筛选</td></tr>
+<tr><td>版本号</td><td>V1.0</td></tr>
+<tr><td>文档负责人</td><td>李守浩</td></tr>
+<tr><td>目标用户</td><td>维保管理人员（任务派单与进度跟踪人员）</td></tr>
+<tr><td>涉及端</td><td>桌面管理端（Web）；移动端任务列表不涉及，本期不动</td></tr>
+<tr><td>功能入口</td><td>维保任务列表 · 筛选区（新增三个条件）＋列表新增「完成期限」列</td></tr>
+<tr><td>原型地址</td><td><a href="https://lishouhao.github.io/prototypes/maintenance/index.html" target="_blank" rel="noopener" contenteditable="false">查看原型</a></td></tr>
+</tbody></table>
+
+<h2>📝 版本记录</h2>
+<table class="version-table"><colgroup><col><col><col><col></colgroup>
+<thead><tr><th>版本</th><th>日期</th><th>修订人</th><th>修订说明</th></tr></thead>
+<tbody><tr><td>V1.0</td><td>2026-12-12</td><td>李守浩</td><td>新建本文档。将「维保任务列表筛选」作为 V1.6 迭代第四个需求立项。锁定三个筛选条件（维保日期区间、完成期限区间、维保标准）与列表新增「完成期限」列，并明确区间四态口径与非法区间阻断规则。影响：任务列表筛选区由 5 项增至 8 项、列表由 11 列增至 12 列。</td></tr></tbody></table>
+
+
+<h2>一、需求背景</h2>
+<p>维保任务由计划按排程逐期生成，数量随运行时间累积。管理人员日常有三类查询：某天或某段日期要执行哪些任务、哪些任务即将到期、某个维保标准下的任务执行情况。</p>
+<p>现有筛选覆盖任务编号、任务名称、状态、时长、设备类型，日期只能按单日精确匹配，无法查一段日期。另一个问题是列表不展示完成期限，即使按日期筛出结果，也无法在列表上核对任务什么时候该完成，只能逐条进详情页看。</p>
+<p class="source-note">证据：本地演示数据 15 条任务、4 份标准；任务量增长曲线待统计，暂无量化基线。</p>
+
+<h2>二、需求目标</h2>
+<p><strong>让管理人员按日期区间、完成期限区间和维保标准直接定位任务，并在列表上直接核对完成期限。</strong></p>
+<table class="goal-table">
+<colgroup><col><col><col><col><col></colgroup>
+<thead><tr><th>用户结果</th><th>衡量指标</th><th>统计口径</th><th>预期方向</th><th>目标值</th></tr></thead>
+<tbody>
+<tr><td>按日期区间查任务</td><td>完成一次区间查询的操作次数</td><td>从进入列表到得到结果所需的输入与点击次数</td><td>↓</td><td>待基线确认</td></tr>
+<tr><td>核对完成期限无需进详情</td><td>命中任务平均需打开详情页次数</td><td>筛选结果中为确认完成期限而打开详情的行数占比</td><td>↓</td><td>0</td></tr>
+<tr><td>筛选结果准确</td><td>结果与目标条件的任务数差值</td><td>逐条比对维保日期、完成期限、标准</td><td>→</td><td>0 条偏差</td></tr>
+</tbody></table>
+
+
+<h2>三、需求概述（功能清单）</h2>
+<table class="overview-table">
+<colgroup><col><col><col></colgroup>
+<thead><tr><th>模块</th><th>一级功能</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td>维保任务</td><td>列表筛选</td><td>新增「维保日期」区间、「完成期限」区间、「维保标准」三个条件，与既有条件取交集。</td></tr>
+<tr><td>维保任务</td><td>任务列表</td><td>新增「完成期限」列，位于「维保日期」之后。</td></tr>
+</tbody></table>
+
+<div class="scope-card"><b>本期范围</b>
+  <ul>
+    <li>任务列表筛选区新增「维保日期」区间（起 ～ 止，两个日期框）。</li>
+    <li>新增「完成期限」区间（起 ～ 止，两个日期框）。</li>
+    <li>新增「维保标准」下拉，选项取「维保标准管理」全部标准，精确匹配。</li>
+    <li>任务列表新增「完成期限」列，位置在「维保日期」之后。</li>
+  </ul>
+</div>
+<div class="risk-card"><b>本期不做什么 / 暂不展开</b>
+  <ul>
+    <li><strong>不做快捷区间</strong>——不提供「今天 / 本周 / 本月」等预设按钮，只支持手填起止。</li>
+    <li><strong>不做维保标准多选</strong>——一次只选一个标准。</li>
+    <li><strong>移动端不加这三个条件</strong>——移动端任务列表保持现状。</li>
+    <li><strong>不改列表排序</strong>——仍按维保日期倒序，不因筛选改变排序口径。</li>
+  </ul>
+</div>
+
+<h3>3.1 跨页共享规则 · 日期区间口径</h3>
+<table>
+<colgroup><col><col><col></colgroup>
+<thead><tr><th>填写情况</th><th>判定</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td>两端都填</td><td><strong>闭区间</strong></td><td>起 ≤ 日期 ≤ 止，<strong>包含两端当天</strong>。例：起 2026-08-05、止 2026-08-22，取 08-05 到 08-22 之间的任务。</td></tr>
+<tr><td>只填起始</td><td><strong>单边下限</strong></td><td>日期 ≥ 起始。例：只填 2026-08-22，取 08-22 及之后的任务。</td></tr>
+<tr><td>只填结束</td><td><strong>单边上限</strong></td><td>日期 ≤ 结束。例：只填 2026-08-05，取 08-05 及之前的任务。</td></tr>
+<tr><td>两个都不填</td><td>不限</td><td>该维度不参与筛选，等同未填。</td></tr>
+<tr><td>起始晚于结束</td><td><strong>阻断查询</strong></td><td>提示「起始日期不能晚于结束日期」，<strong>不执行查询</strong>，列表保持上一次结果不变。</td></tr>
+<tr><td>查单一某天</td><td>两端填同一天</td><td>例：起 = 止 = 2026-08-03，即查当天任务。</td></tr>
+</tbody></table>
+
+
+<h3>3.2 跨页共享规则 · 维保标准的匹配口径</h3>
+<table>
+<colgroup><col><col><col></colgroup>
+<thead><tr><th>维度</th><th>取值</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td>选项来源</td><td><strong>维保标准管理全量</strong></td><td>下拉选项取「维保标准管理」中的全部标准名称，不做当前任务数据的去重。</td></tr>
+<tr><td>匹配方式</td><td><strong>精确相等</strong></td><td>选中「测试维修标准」只命中该标准，不命中名称包含该字符串的其它标准。</td></tr>
+<tr><td>与计划侧一致</td><td>同口径</td><td>维保计划、维保任务两处「维保标准」筛选使用同一份选项来源与同一匹配方式。</td></tr>
+</tbody></table>
+
+
+<h3>3.3 列表列变更 · 完成期限</h3>
+<table>
+<colgroup><col><col><col></colgroup>
+<thead><tr><th>列</th><th>变更</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td>完成期限</td><td><strong>新增</strong></td><td>展示任务的完成期限（dueTime）。取值 = 该期排程日 + 计划「执行时限（天）」。未设置的显示「—」。</td></tr>
+<tr><td>位置</td><td>维保日期之后</td><td>按「维保日期 → 完成期限 → 排程类型 → 维保标准」排列，便于日期与期限并排核对。</td></tr>
+<tr><td>原「完成时间」标签</td><td>不使用</td><td>统一称「完成期限」，不出现「完成时间」字样。</td></tr>
+</tbody></table>
+
+
+<h2>四、详细方案</h2>
+<table class="scheme-table">
+<colgroup><col class="c-mod"><col class="c-fn"><col class="c-proto"><col></colgroup>
+<thead><tr><th>一级模块</th><th>二级功能</th><th>原型</th><th>描述</th></tr></thead><tbody>
+<tr data-preview="task-1">
+  <td class="mod" rowspan="4">2<br>维保任务<br>列表筛选</td>
+  <td class="fn">2.1 筛选区新增三个条件 + 列表新增列</td>
+  <td class="proto">
+    <img class="proto-shot" src="shots/shot1.png" alt="维保任务列表新增三个筛选条件与完成期限列" width="2404" height="1138">
+    <p class="asset-note"><a href="../index.html#task">打开可点击原型</a></p>
+  </td>
+  <td class="desc">
+<div class="desc-block"><b>【页面元素】</b>
+      <p>1、筛选区共 8 个条件：任务编号、任务名称、任务状态、任务时长、<strong>维保日期（起～止）</strong>、<strong>完成期限（起～止）</strong>、<strong>维保标准</strong>、设备类型。</p>
+      <p>2、维保日期与完成期限各为两个日期输入框，中间以「～」分隔；未填时显示「年/月/日」占位。</p>
+      <p>3、列表共 12 列，<strong>「完成期限」列位于「维保日期」之后</strong>。</p>
+    </div>
+    <div class="desc-block"><b>【交互说明】</b>
+      <p>1、1366 宽度下筛选区排三行：第一行编号、名称、状态、时长；第二行维保日期区间、完成期限区间、维保标准；第三行设备类型，按钮靠右对齐。</p>
+      <p>2、两个日期框可单独填写：两端都填取闭区间、只填一端取单边、两端填同一天即查当天、四个框都不填则两个日期维度均不参与筛选。</p>
+    </div>
+    <div class="desc-block"><b>【边界说明】</b>
+      <p>1、完成期限为空（未设置）的任务，在任何完成期限区间条件下都不命中，但在「都不填」时正常显示，该行显示「—」。</p>
+      <p>2、列表列数由 11 增至 12，在 1366 宽度下按固定列宽排布、不出现横向滚动条；任务编号、任务名称、维保标准列内容过长时以省略号截断，悬浮显示全文。</p>
+    </div>
+  </td>
+</tr>
+<tr data-preview="task-2">
+  <td class="fn">2.2 按维保日期区间筛选</td>
+  <td class="proto">
+    <img class="proto-shot" src="shots/shot2.png" alt="按维保日期区间筛选后的结果" width="2404" height="1138">
+    <p class="asset-note"><a href="../index.html#task">打开可点击原型</a></p>
+  </td>
+  <td class="desc">
+<div class="desc-block"><b>【页面元素】</b>
+      <p>1、维保日期两个框分别填入起止日期，列表只保留该区间内的任务。</p>
+      <p>2、每行维保日期列的值落在所选区间内（含两端）。</p>
+      <p>3、底部显示筛选后的总条数。</p>
+    </div>
+    <div class="desc-block"><b>【交互说明】</b>
+      <p>1、区间按<strong>闭区间</strong>判断，起止两端当天都算命中。</p>
+      <p>2、只填一端时按单边判断（≥ 起始 或 ≤ 结束），不要求两端都填。</p>
+      <p>3、点「搜索」后分页回到第 1 页，总条数按结果重算。</p>
+    </div>
+    <div class="desc-block"><b>【边界说明】</b>
+      <p>1、维保日期即任务的创建日期，与任务编号中的日期段一致，不是截止日期。</p>
+    </div>
+  </td>
+</tr>
+<tr data-preview="task-3">
+  <td class="fn">2.3 按完成期限区间筛选</td>
+  <td class="proto">
+    <img class="proto-shot" src="shots/shot3.png" alt="按完成期限区间筛选后的结果" width="2404" height="1318">
+    <p class="asset-note"><a href="../index.html#task">打开可点击原型</a></p>
+  </td>
+  <td class="desc">
+<div class="desc-block"><b>【页面元素】</b>
+      <p>1、完成期限两个框填入起止日期，列表只保留完成期限落在该区间内的任务。</p>
+      <p>2、完成期限列与筛选值直接对应，可在列表上逐行核对。</p>
+    </div>
+    <div class="desc-block"><b>【交互说明】</b>
+      <p>1、口径与维保日期一致：两端都填为闭区间，只填一端为单边，都不填为不限。</p>
+      <p>2、完成期限取自任务自身字段，任务延期后该日期已按延期结果更新，筛选按更新后的值判断。</p>
+    </div>
+    <div class="desc-block"><b>【边界说明】</b>
+      <p>1、逾期任务的完成期限早于当前日期，正常的区间查询即可筛出，不额外提供「只看逾期」开关。</p>
+      <p>2、完成期限为空的记录不出现在该条件的结果中。</p>
+    </div>
+  </td>
+</tr>
+<tr data-preview="task-4">
+  <td class="fn">2.4 区间填写校验</td>
+  <td class="proto">
+    <img class="proto-shot" src="shots/shot4.png" alt="起始日期晚于结束日期时的提示" width="2580" height="660">
+    <p class="asset-note"><a href="../index.html#task">打开可点击原型</a></p>
+  </td>
+  <td class="desc">
+<div class="desc-block"><b>【页面元素】</b>
+      <p>1、页面顶部出现提示条：<strong>起始日期不能晚于结束日期</strong>。</p>
+      <p>2、筛选区保留用户已填的值，不做自动纠正。</p>
+    </div>
+    <div class="desc-block"><b>【交互说明】</b>
+      <p>1、点「搜索」时先校验两个区间，任一区间起始晚于结束时提示并<strong>中断本次查询</strong>。</p>
+      <p>2、列表保持上一次查询的结果不变，不刷新为空，也不自动交换起止值。</p>
+    </div>
+    <div class="desc-block"><b>【边界说明】</b>
+      <p>1、只填一端时不触发该校验。起止为同一天视为合法。</p>
+      <p>2、两个区间各自独立校验，其中一个非法即阻断整次查询。</p>
+    </div>
+  </td>
+</tr>
+</tbody></table>
+
+
+<h3>待后续确认的产品口径</h3>
+<ul class="todo-list">
+  <li><b>任务量增长后的查询性能</b> —— <strong>卡在：研发</strong>；影响：任务表按日累积，区间查询的数据量随时间上升，需研发确认索引与分页策略，产品侧不设额外限制。</li>
+  <li><b>12 列在 1366 宽度下的列宽方案</b> —— <strong>卡在：研发（前端）</strong>；影响：原型已按固定列宽处理并验证无横向滚动，研发需确认是否沿用该列宽分配，或改为可配置列。</li>
+</ul>
+
+</main>
+</div>
+
+<div class="prototype-sidebar" id="sidebar">
+  <div class="prototype-resizer" id="resizer"></div>
+  <div class="sidebar-header"><span>交互原型预览</span><button class="x" onclick="toggleDualPane()" aria-label="关闭">✕</button></div>
+  <div class="preview-context">静态原型，还原任务列表三个新增筛选条件、完成期限列与区间校验提示；指派、详情沿用现有原型。</div>
+  <div class="page-selector"><select id="pageSelect" onchange="switchPage(this.value)"></select></div>
+  <div class="preview-zoom">
+    <button type="button" onclick="zoomPreview(-1)" title="缩小">－</button>
+    <span id="previewZoomLabel">100%</span>
+    <button type="button" onclick="zoomPreview(1)" title="放大">＋</button>
+    <button type="button" onclick="fitPreview()" title="适配面板宽度">适配</button>
+  </div>
+  <div class="device-shell" id="deviceShell"><div class="device-wrapper" id="deviceWrapper"><iframe id="prototypeFrame"></iframe></div></div>
+</div>
+
+<div class="fab-group">
+  <button class="ghost" id="dualPaneToggle" onclick="toggleDualPane()" aria-pressed="false">双栏预览</button>
+  <button onclick="saveDoc()">💾 保存并通知AI</button>
+</div>
+<button class="copy-all" onclick="copyAll()">📋 一键复制全文</button>
+<div class="toast" id="toast"></div>
+
+<script>
+const CATALOG=[
+  {value:'task-1',label:'P1 · 任务列表（含三个新条件与完成期限列）',url:'../index.html#task',w:1366,h:900},
+  {value:'task-2',label:'P2 · 按维保日期区间筛选',url:'../index.html#task',w:1366,h:900},
+  {value:'task-3',label:'P3 · 按完成期限区间筛选',url:'../index.html#task',w:1366,h:900},
+  {value:'task-4',label:'P4 · 区间校验提示',url:'../index.html#task',w:1366,h:900}
+];
+let previewPage=CATALOG[0].value, previewZoom=null, manualLockUntil=0;
+const ZOOM_STEPS=[0.25,0.5,0.75,1,1.25,1.5,2,3];
+function currentCfg(){return CATALOG.find(o=>o.value===previewPage)||CATALOG[0];}
+function renderSelect(){const s=document.getElementById('pageSelect');s.innerHTML=CATALOG.map(o=>'<option value="'+o.value+'">'+o.label+'</option>').join('');s.value=previewPage;}
+function scalePreview(){
+  const shell=document.getElementById('deviceShell'),wrap=document.getElementById('deviceWrapper'),frame=document.getElementById('prototypeFrame');
+  if(!shell||!wrap||!frame)return;
+  const cfg=currentCfg(),innerW=Math.max(120,shell.clientWidth-40),fit=innerW/cfg.w;
+  const scale=(previewZoom==null)?fit:previewZoom;
+  frame.style.width=cfg.w+'px';frame.style.height=cfg.h+'px';frame.style.transform='scale('+scale+')';
+  wrap.style.width=Math.round(cfg.w*scale)+'px';wrap.style.height=Math.round(cfg.h*scale)+'px';
+  document.getElementById('previewZoomLabel').textContent=Math.round(scale*100)+'%'+(previewZoom==null?' · 适配':'');
+}
+function switchPage(v){
+  previewPage=v;const s=document.getElementById('pageSelect');if(s)s.value=v;
+  if(!document.body.classList.contains('dual-pane'))return;
+  const f=document.getElementById('prototypeFrame');if(f)f.src=currentCfg().url;
+  requestAnimationFrame(scalePreview);setTimeout(scalePreview,350);
+}
+function toggleDualPane(){
+  const on=document.body.classList.toggle('dual-pane');
+  const btn=document.getElementById('dualPaneToggle');
+  btn.textContent=on?'收起预览':'双栏预览';btn.setAttribute('aria-pressed',String(on));
+  if(on){const f=document.getElementById('prototypeFrame');if(f&&!f.src)f.src=currentCfg().url;
+    requestAnimationFrame(scalePreview);setTimeout(scalePreview,350);}
+}
+function zoomPreview(dir){
+  const cur=(previewZoom==null)?(Math.max(120,document.getElementById('deviceShell').clientWidth-40)/currentCfg().w):previewZoom;
+  let idx=0;for(let i=0;i<ZOOM_STEPS.length;i++){if(ZOOM_STEPS[i]>=cur-1e-6){idx=i;break;}idx=i;}
+  idx=Math.max(0,Math.min(ZOOM_STEPS.length-1,idx+dir));previewZoom=ZOOM_STEPS[idx];scalePreview();
+}
+function fitPreview(){previewZoom=null;scalePreview();}
+function initScrollSync(){
+  const nodes=[...document.querySelectorAll('.scheme-table [data-preview]')];if(!nodes.length)return;
+  const sel=document.getElementById('pageSelect');
+  sel.addEventListener('change',()=>{manualLockUntil=Date.now()+4000;});
+  function pick(){
+    if(!document.body.classList.contains('dual-pane')||Date.now()<manualLockUntil)return;
+    const line=innerHeight*0.35;let cur=null;
+    nodes.forEach(n=>{if(n.getBoundingClientRect().top<=line)cur=n;});
+    if(!cur)cur=nodes[0];const v=cur.getAttribute('data-preview');if(v&&v!==previewPage)switchPage(v);
+  }
+  let tick=false;addEventListener('scroll',()=>{if(tick)return;tick=true;requestAnimationFrame(()=>{pick();tick=false;});},{passive:true});
+  addEventListener('resize',scalePreview);pick();
+}
+/* 可编辑追踪 */
+function initEditable(){
+  document.querySelectorAll('#prdContent h1,#prdContent h2,#prdContent h3,#prdContent p,#prdContent td,#prdContent li').forEach(el=>{
+    if(el.closest('style'))return;
+    el.setAttribute('contenteditable','true');el.setAttribute('data-original',el.textContent.trim());
+    el.addEventListener('blur',()=>{const changed=el.textContent.trim()!==el.getAttribute('data-original');
+      if(changed){el.setAttribute('data-changed','true');el.classList.add('edited-cell');}else{el.removeAttribute('data-changed');el.classList.remove('edited-cell');}});
+  });
+  /* 编辑态会吞掉链接点击：contenteditable 容器内的 <a> 单击不导航，必须逐个放行 */
+  document.querySelectorAll('#prdContent a').forEach(a=>a.setAttribute('contenteditable','false'));
+}
+function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.style.display='block';setTimeout(()=>t.style.display='none',2200);}
+function saveDoc(){
+  const html='<!DOCTYPE html>\n'+document.documentElement.outerHTML;
+  const blob=new Blob([html],{type:'text/html;charset=utf-8'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='维保任务列表筛选-PRD.html';a.click();URL.revokeObjectURL(a.href);
+  showToast('已导出 PRD 文件，请用该文件覆盖原件并通知 AI');
+}
+async function copyAll(){
+  const node=document.getElementById('prdContent');
+  const html='<div style="font-family:Microsoft YaHei,sans-serif">'+node.innerHTML+'</div>';
+  try{
+    if(navigator.clipboard&&window.ClipboardItem){
+      const blob=new Blob([html],{type:'text/html'});
+      await navigator.clipboard.write([new ClipboardItem({'text/html':blob})]);showToast('已复制全文（含原型链接）');return;
+    }
+  }catch(e){}
+  const ta=document.createElement('textarea');ta.value=node.innerText;document.body.appendChild(ta);ta.select();
+  try{document.execCommand('copy');showToast('已复制全文（纯文本降级，原型链接未保留）');}catch(e){showToast('复制失败，请手动选择');}
+  ta.remove();
+}
+/* 面板拖拽改宽 */
+(function(){
+  const rz=document.getElementById('resizer');let dragging=false;
+  rz.addEventListener('mousedown',e=>{dragging=true;e.preventDefault();});
+  addEventListener('mousemove',e=>{if(!dragging)return;const w=Math.max(380,Math.min(900,innerWidth-e.clientX-36));
+    document.documentElement.style.setProperty('--panel-w',w+'px');scalePreview();});
+  addEventListener('mouseup',()=>dragging=false);
+})();
+addEventListener('load',()=>{renderSelect();scalePreview();initEditable();initScrollSync();
+  const m=location.hash.match(/preview=([\w-]+)/);if(m){previewPage=m[1];toggleDualPane();}
+});
+</script>
+</body>
+</html>

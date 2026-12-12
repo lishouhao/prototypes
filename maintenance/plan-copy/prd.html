@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>维保计划复制 · 产品需求文档（PRD）</title>
+<style>
+:root{
+  --pm-accent:#4165EC;
+  --pm-ink:#1f2937;
+  --pm-heading:color-mix(in srgb, var(--pm-accent) 38%, #1f2937);
+  --pm-line:color-mix(in srgb, var(--pm-accent) 13%, #fff);
+  --pm-soft:color-mix(in srgb, var(--pm-accent) 9%, #fff);
+  --panel-w:520px;
+}
+*{box-sizing:border-box}
+body{font-family:"Microsoft YaHei","微软雅黑","PingFang SC","Hiragino Sans GB","Noto Sans CJK SC",sans-serif;color:var(--pm-ink);margin:0;background:#f5f6fa;line-height:1.6}
+.wrap{max-width:1400px;margin:0 auto;padding:28px 32px 120px}
+/* 全局交互骨架样式（不随一键复制带走）*/
+.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.topbar .tag{background:var(--pm-accent);color:#fff;font-size:12px;padding:4px 10px;border-radius:20px}
+.fab-group{position:fixed;right:28px;bottom:28px;display:flex;gap:10px;z-index:50}
+body.dual-pane .fab-group{right:calc(var(--panel-w) + 28px)}
+.fab-group button{background:var(--pm-accent);color:#fff;border:none;border-radius:24px;padding:11px 18px;font-size:14px;cursor:pointer;box-shadow:0 6px 18px rgba(65,101,236,.35)}
+.fab-group button.ghost{background:#fff;color:var(--pm-accent);border:1px solid var(--pm-accent)}
+.copy-all{position:fixed;left:28px;bottom:28px;z-index:50;background:#fff;color:var(--pm-ink);border:1px solid var(--pm-line);border-radius:24px;padding:10px 16px;font-size:13px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.08)}
+.prototype-sidebar{position:fixed;right:0;top:0;height:100vh;width:var(--panel-w);background:#1a1a2e;color:#e8e6ff;display:none;flex-direction:column;z-index:60;box-shadow:-6px 0 24px rgba(0,0,0,.25)}
+body.dual-pane .prototype-sidebar{display:flex}
+body.dual-pane{margin:0!important;padding-right:calc(var(--panel-w) + 36px)}
+.sidebar-header{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;font-weight:700;border-bottom:1px solid rgba(255,255,255,.1)}
+.sidebar-header .x{cursor:pointer;background:none;border:none;color:#e8e6ff;font-size:18px}
+.preview-context{padding:10px 18px;font-size:12px;color:#b9b5e0;border-bottom:1px solid rgba(255,255,255,.08)}
+.page-selector{padding:10px 18px;border-bottom:1px solid rgba(255,255,255,.08)}
+.page-selector select{width:100%;padding:8px;border-radius:6px;border:1px solid rgba(255,255,255,.2);background:#24244a;color:#e8e6ff}
+.preview-zoom{display:flex;align-items:center;gap:6px;padding:8px 16px;border-bottom:1px solid rgba(255,255,255,.08)}
+.preview-zoom button{background:rgba(255,255,255,.08);color:#e8e6ff;border:1px solid rgba(255,255,255,.16);border-radius:6px;padding:3px 10px;font-size:12px;cursor:pointer;line-height:1.6}
+.preview-zoom button:hover{background:rgba(255,255,255,.18)}
+.preview-zoom #previewZoomLabel{min-width:82px;text-align:center;font-size:12px;color:#b9b5e0;font-variant-numeric:tabular-nums}
+.device-shell{flex:1;min-height:0;overflow:auto;display:flex;align-items:flex-start;justify-content:center;padding:16px}
+.device-wrapper{flex:0 0 auto}
+.device-shell iframe{transform-origin:top left;border:none;background:#fff}
+.prototype-resizer{position:absolute;left:0;top:0;width:5px;height:100%;cursor:col-resize;background:transparent}
+.prototype-resizer:hover{background:rgba(65,101,236,.4)}
+[contenteditable="true"]:focus{outline:2px solid var(--pm-accent);outline-offset:2px;background:#fff}
+[contenteditable="true"].edited-cell{background:#eafbe7}
+.toast{position:fixed;top:20px;left:50%;transform:translateX(-50%);background:var(--pm-ink);color:#fff;padding:10px 18px;border-radius:8px;z-index:200;display:none}
+</style>
+</head>
+<body>
+<div class="topbar"><span class="tag">edu-pm-workflow · PRD</span><span style="font-size:12px;color:#888">复制计划 · 2026-12-12</span></div>
+<div class="wrap">
+<main id="prdContent">
+<style>
+.doc-title{font-size:30px;font-weight:800;color:var(--pm-heading);margin:8px 0 4px}
+.doc-sub{color:#6b7280;font-size:14px;margin:0 0 26px}
+#prdContent h2{font-size:21px;font-weight:800;color:var(--pm-heading);border-left:5px solid var(--pm-accent);padding-left:12px;margin:34px 0 16px}
+#prdContent h3{font-size:16px;font-weight:700;color:var(--pm-heading);margin:22px 0 10px}
+#prdContent p{margin:8px 0}
+table{width:100%;border-collapse:collapse;table-layout:fixed;background:#fff;margin:12px 0}
+th,td{border:1px solid var(--pm-line);padding:10px 12px;word-break:break-word;vertical-align:top;font-size:14px}
+th{background:var(--pm-soft);font-weight:700;text-align:left}
+.meta-table col:first-child{width:160px}
+.version-table col{width:auto}
+.version-table col:nth-child(1){width:90px}.version-table col:nth-child(2){width:120px}.version-table col:nth-child(3){width:120px}
+.goal-table col{width:auto}
+.overview-table th,.overview-table td{font-size:14px}
+.scheme-table col.c-mod{width:100px}.scheme-table col.c-fn{width:120px}.scheme-table col.c-proto{width:360px}
+.scope-card,.risk-card{border:1px solid var(--pm-line);border-radius:8px;padding:12px 16px;margin:10px 0;background:#fff}
+.scope-card b{color:var(--pm-accent)}.risk-card b{color:#b45309}
+.scope-card ul,.risk-card ul{margin:8px 0 0;padding-left:22px}
+.source-note{color:#6b7280;font-size:13px;font-style:italic}
+.alert{background:#fff7e6;border-left:4px solid #f59e0b;padding:10px 14px;border-radius:4px;margin:12px 0}
+.desc-block{margin:0 0 12px}
+.desc-block b{color:var(--pm-accent)}
+.desc-block p{margin:4px 0 4px 2px}
+.asset-note{font-size:12px;color:var(--pm-accent);margin-top:6px}
+.proto-shot{max-width:100%;height:auto;border:1px solid var(--pm-line);border-radius:4px}
+.seq-code{background:#1f2937;color:#e5e7eb;padding:14px;border-radius:8px;overflow:auto;font-size:13px}
+.todo-list li{margin:8px 0}
+</style>
+
+<h1 class="doc-title">维保计划复制 · 产品需求文档（PRD）</h1>
+<p class="doc-sub">维保管理人员 · 桌面管理端 · V1.0</p>
+
+<h2>📋 项目信息</h2>
+<table class="meta-table"><tbody>
+<tr><td>项目名称</td><td>苏州实验室智慧园区 · 设备维保 · 维保计划复制</td></tr>
+<tr><td>版本号</td><td>V1.0</td></tr>
+<tr><td>文档负责人</td><td>李守浩</td></tr>
+<tr><td>目标用户</td><td>维保管理人员（计划创建/维护人员）</td></tr>
+<tr><td>涉及端</td><td>桌面管理端（Web）</td></tr>
+<tr><td>功能入口</td><td>维保计划列表 · 操作列「复制」</td></tr>
+<tr><td>原型地址</td><td><a href="https://lishouhao.github.io/prototypes/maintenance/plan-copy/index.html" target="_blank" rel="noopener">查看原型</a></td></tr>
+</tbody></table>
+
+<h2>📝 版本记录</h2>
+<table class="version-table"><colgroup><col><col><col><col></colgroup>
+<thead><tr><th>版本</th><th>日期</th><th>修订人</th><th>修订说明</th></tr></thead>
+<tbody><tr><td>V1.0</td><td>2026-12-12</td><td>李守浩</td><td>新建本文档。基于客户"频繁创建计划、希望快速复制"的诉求，经逐条确认锁定 7 项规则（列表单行复制、直接生成副本、启用态继承、排程原样保留、名称加后缀递增、编号新生成、字段全继承）。影响：维保计划列表新增复制能力；副本与原计划独立。</td></tr></tbody></table>
+
+<h2>一、需求背景</h2>
+<p>维保管理人员在需要为不同对象建立同类维保计划时，须在「新建维保计划」抽屉中逐项重复填写维保标准、排程规则、执行时限、巡检要求与巡检设备清单。</p>
+<p>配置高度相似的计划只能手工重填，重复操作耗时，且多次填写易产生配置偏差（如执行时限、巡检要求不一致）。</p>
+<p class="source-note">证据：客户直接反馈"会经常创建计划"，希望复制现有计划以快速创建。暂无量化基线数据，本次基于客户反馈判断。</p>
+
+<h2>二、需求目标</h2>
+<p><strong>让维保管理人员基于已有计划一步生成配置相同的新计划，减少重复填写。</strong></p>
+<table class="goal-table">
+<colgroup><col><col><col><col><col></colgroup>
+<thead><tr><th>用户结果</th><th>衡量指标</th><th>统计口径</th><th>预期方向</th><th>目标值</th></tr></thead>
+<tbody>
+<tr><td>管理人员无需逐项重填即可获得一份可用计划</td><td>创建一个同类计划的平均耗时</td><td>从进入新建到保存成功的操作时长中位数</td><td>↓</td><td>待基线确认</td></tr>
+<tr><td>复制出的计划与原计划配置一致</td><td>复制后需手工修补的字段数</td><td>副本保存后用户再次编辑修改的字段数</td><td>↓</td><td>待基线确认</td></tr>
+</tbody></table>
+
+<h2>三、需求概述（功能清单）</h2>
+<div class="scope-card"><b>本期范围</b>
+  <ul>
+    <li>桌面管理端维保计划列表的操作列新增「复制」，支持单行点击生成副本。</li>
+    <li>副本直接创建，继承原计划全部配置，仅名称与编号按规则变化。</li>
+    <li>复制后用户可按需进入「编辑」修改副本字段。</li>
+  </ul>
+</div>
+<div class="risk-card"><b>本期不做什么 / 暂不展开</b>
+  <ul>
+    <li><strong>不做详情页「复制」入口</strong>——列表操作列已覆盖高频场景，避免多入口维护成本。</li>
+    <li><strong>不做批量复制</strong>——多计划批量生成涉及命名与排程规则批量处理，本期不展开。</li>
+    <li><strong>不做"预填新建抽屉"形态</strong>——客户诉求为快速创建，直接生成路径最短；修改走既有编辑流程。</li>
+    <li><strong>不做移动端复制入口</strong>——本期仅桌面管理端。</li>
+  </ul>
+</div>
+<table class="overview-table"><thead><tr><th>模块</th><th>一级功能</th><th>说明</th></tr></thead>
+<tbody><tr><td>1</td><td>维保计划复制</td><td>在计划列表单行复制现有计划，一步生成配置相同的新计划（启用态/排程/字段均继承，名称加后缀、编号新生成）。</td></tr></tbody></table>
+
+<h3>3.1 跨页共享规则 · 副本字段继承口径</h3>
+<p>以下规则为复制功能的统一口径，详细方案各行不再重复：</p>
+<table class="rule-table"><thead><tr><th>维度</th><th>取值</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td>生成方式</td><td><strong>直接生成，不进表单</strong></td><td>点击「复制」后立即创建副本，用户如需调整再进入「编辑」。</td></tr>
+<tr><td>启用状态</td><td><strong>继承源计划</strong></td><td>源计划启用则副本启用；源停用则副本停用。</td></tr>
+<tr><td>排程规则</td><td><strong>原样保留</strong></td><td>周期循环的开始时间与间隔天数、日历定点的日期，均原样复制，不因复制重置。</td></tr>
+<tr><td>名称</td><td><strong>全表查重取可用后缀</strong></td><td>原名未被占用则加「(副本)」；已占用（含手工新建的同名计划）则递增「(副本2)」「(副本3)」……；原名自带后缀则继续递增。免用户输入，不只看源计划的连续复制次数。</td></tr>
+<tr><td>编号</td><td><strong>新生成</strong></td><td>与现有新建一致，系统生成新编号，不沿用源编号。</td></tr>
+<tr><td>字段继承</td><td><strong>配置全继承；身份不继承</strong></td><td>配置类字段（维保标准、排程规则、执行时限、巡检要求、巡检设备清单）原样复制；身份类元数据不继承——创建人=当前操作人，创建时间=复制时刻（编号日期段按复制当天）。</td></tr>
+<tr><td>联动关系</td><td><strong>无联动</strong></td><td>副本与源计划相互独立，后续任一方的修改、启停互不影响；副本设备清单为独立副本，不共享可变状态。</td></tr>
+</tbody></table>
+
+<div class="alert"><b>已知风险（产品侧不提示、不阻断，卡研发）：</b>启用态副本若原排程起点在过去，引擎按"排程日当天生成任务"可能补算历史任务。详见文末待确认清单。</div>
+
+<h2>四、详细方案</h2>
+<table class="scheme-table">
+<colgroup><col class="c-mod"><col class="c-fn"><col class="c-proto"><col></colgroup>
+<thead><tr><th>一级模块</th><th>二级功能</th><th>原型</th><th>描述</th></tr></thead><tbody>
+<tr data-preview="plan-list">
+  <td class="mod" rowspan="2">1<br>维保计划复制</td>
+  <td class="fn">1.1 列表复制入口</td>
+  <td class="proto">
+    <img class="proto-shot" src="shots/shot1.png" alt="维保计划列表操作列与复制结果" width="2732" height="1464">
+    <p class="asset-note"><a href="index.html#plan-list">打开可点击原型</a></p>
+  </td>
+  <td class="desc">
+    <div class="desc-block"><b>【页面元素】</b>
+      <p>1、维保计划列表操作列：详情、编辑、复制、删除四个操作项。</p>
+      <p>2、列表其余字段与交互（编号、名称、排程类型、排程规则、执行时限、维保标准、启用开关）保持现状不变。</p>
+    </div>
+    <div class="desc-block"><b>【交互说明】</b>
+      <p>1、点击某一行「复制」→ 立即生成该计划的副本，<strong>无需二次确认、不打开表单抽屉</strong>。</p>
+      <p>2、生成成功后列表新增一行副本，展示复制成功提示。</p>
+      <p>3、点击副本行的「编辑」→ 打开既有编辑抽屉，可修改全部字段。</p>
+    </div>
+    <div class="desc-block"><b>【边界说明】</b>
+      <p>1、副本不继承源编号，系统生成新编号。</p>
+      <p>2、源计划处于停用态时，副本同样为停用态，不自动启用。</p>
+    </div>
+  </td>
+</tr>
+<tr data-preview="plan-copy-result">
+  <td class="fn">1.2 副本生成规则</td>
+  <td class="proto">
+    <img class="proto-shot" src="shots/shot1.png" alt="复制后生成的副本行" width="2732" height="1464">
+    <p class="asset-note"><a href="index.html#plan-copy-result">打开可点击原型</a></p>
+  </td>
+  <td class="desc">
+    <div class="desc-block"><b>【页面元素】</b>
+      <p>1、副本行：名称带「(副本)」后缀，启用开关状态与源计划一致，其余字段与源计划相同。</p>
+      <p>2、顶部提示：复制成功。</p>
+    </div>
+    <div class="desc-block"><b>【交互说明】</b>
+      <p>1、副本名称规则：按全表同名查重取可用后缀——原名未占用则加「(副本)」；已占用（含手工新建的同名计划）则递增「(副本2)」「(副本3)」……；原名自带后缀则继续递增。不只看源计划自身的连续复制次数。</p>
+      <p>2、副本字段：配置类——维保标准、排程规则（含开始时间/间隔天数或定点日期）、执行时限、巡检要求、巡检设备清单全部原样继承；<strong>身份类不继承——创建人=当前操作人</strong>、创建时间=复制时刻（编号日期段按复制当天）。</p>
+      <p>3、副本与源计划独立：对任一方的编辑、启停不影响另一方。</p>
+    </div>
+    <div class="desc-block"><b>【边界说明】</b>
+      <p>1、启用态副本沿用源计划历史排程起点的补生成风险，见文末待确认清单；<strong>产品侧不提示、不阻断</strong>。</p>
+      <p>2、副本与被复制计划共同引用同一维保标准，该标准被引用数 +1；依既有规则，<strong>被引用标准不可删除</strong>。</p>
+    </div>
+  </td>
+</tr>
+</tbody></table>
+
+<h3>待后续确认的产品口径</h3>
+<ul class="todo-list">
+  <li><b>启用态副本的历史排程补生成风险</b> —— <strong>卡在：研发（任务生成引擎）</strong>；影响：启用态计划若原排程起点在过去，复制后引擎按"排程日当天生成任务"可能一次性补算历史任务，产生大量过期维保任务。产品侧已定：不提示、不阻断；需研发确认引擎是否提供"忽略历史排程"机制。</li>
+  <li><b>复制操作的耗时目标基线</b> —— <strong>卡在：业务方/数据</strong>；影响：需求目标中的平均耗时与修补字段数暂无基线，暂标"待基线确认"，不影响本期功能实现。</li>
+</ul>
+
+</main>
+</div>
+
+<div class="prototype-sidebar" id="sidebar">
+  <div class="prototype-resizer" id="resizer"></div>
+  <div class="sidebar-header"><span>交互原型预览</span><button class="x" onclick="toggleDualPane()" aria-label="关闭">✕</button></div>
+  <div class="preview-context">静态原型，还原列表复制入口与副本生成结果；编辑抽屉沿用现有原型，不重复演示。</div>
+  <div class="page-selector"><select id="pageSelect" onchange="switchPage(this.value)"></select></div>
+  <div class="preview-zoom">
+    <button type="button" onclick="zoomPreview(-1)" title="缩小">－</button>
+    <span id="previewZoomLabel">100%</span>
+    <button type="button" onclick="zoomPreview(1)" title="放大">＋</button>
+    <button type="button" onclick="fitPreview()" title="适配面板宽度">适配</button>
+  </div>
+  <div class="device-shell" id="deviceShell"><div class="device-wrapper" id="deviceWrapper"><iframe id="prototypeFrame"></iframe></div></div>
+</div>
+
+<div class="fab-group">
+  <button class="ghost" id="dualPaneToggle" onclick="toggleDualPane()" aria-pressed="false">双栏预览</button>
+  <button onclick="saveDoc()">💾 保存并通知AI</button>
+</div>
+<button class="copy-all" onclick="copyAll()">📋 一键复制全文</button>
+<div class="toast" id="toast"></div>
+
+<script>
+const CATALOG=[
+  {value:'plan-list',label:'P1 · 维保计划列表（含复制入口）',url:'index.html#plan-list',w:1280,h:720},
+  {value:'plan-copy-result',label:'P2 · 复制生成的副本',url:'index.html#plan-copy-result',w:1280,h:720}
+];
+let previewPage=CATALOG[0].value, previewZoom=null, manualLockUntil=0;
+const ZOOM_STEPS=[0.25,0.5,0.75,1,1.25,1.5,2,3];
+function currentCfg(){return CATALOG.find(o=>o.value===previewPage)||CATALOG[0];}
+function renderSelect(){const s=document.getElementById('pageSelect');s.innerHTML=CATALOG.map(o=>'<option value="'+o.value+'">'+o.label+'</option>').join('');s.value=previewPage;}
+function scalePreview(){
+  const shell=document.getElementById('deviceShell'),wrap=document.getElementById('deviceWrapper'),frame=document.getElementById('prototypeFrame');
+  if(!shell||!wrap||!frame)return;
+  const cfg=currentCfg(),innerW=Math.max(120,shell.clientWidth-40),fit=innerW/cfg.w;
+  const scale=(previewZoom==null)?fit:previewZoom;
+  frame.style.width=cfg.w+'px';frame.style.height=cfg.h+'px';frame.style.transform='scale('+scale+')';
+  wrap.style.width=Math.round(cfg.w*scale)+'px';wrap.style.height=Math.round(cfg.h*scale)+'px';
+  document.getElementById('previewZoomLabel').textContent=Math.round(scale*100)+'%'+(previewZoom==null?' · 适配':'');
+}
+function switchPage(v){
+  previewPage=v;const s=document.getElementById('pageSelect');if(s)s.value=v;
+  if(!document.body.classList.contains('dual-pane'))return;
+  const f=document.getElementById('prototypeFrame');if(f)f.src=currentCfg().url;
+  requestAnimationFrame(scalePreview);setTimeout(scalePreview,350);
+}
+function toggleDualPane(){
+  const on=document.body.classList.toggle('dual-pane');
+  const btn=document.getElementById('dualPaneToggle');
+  btn.textContent=on?'收起预览':'双栏预览';btn.setAttribute('aria-pressed',String(on));
+  if(on){const f=document.getElementById('prototypeFrame');if(f&&!f.src)f.src=currentCfg().url;
+    requestAnimationFrame(scalePreview);setTimeout(scalePreview,350);}
+}
+function zoomPreview(dir){
+  const cur=(previewZoom==null)?(Math.max(120,document.getElementById('deviceShell').clientWidth-40)/currentCfg().w):previewZoom;
+  let idx=0;for(let i=0;i<ZOOM_STEPS.length;i++){if(ZOOM_STEPS[i]>=cur-1e-6){idx=i;break;}idx=i;}
+  idx=Math.max(0,Math.min(ZOOM_STEPS.length-1,idx+dir));previewZoom=ZOOM_STEPS[idx];scalePreview();
+}
+function fitPreview(){previewZoom=null;scalePreview();}
+function initScrollSync(){
+  const nodes=[...document.querySelectorAll('.scheme-table [data-preview]')];if(!nodes.length)return;
+  const sel=document.getElementById('pageSelect');
+  sel.addEventListener('change',()=>{manualLockUntil=Date.now()+4000;});
+  function pick(){
+    if(!document.body.classList.contains('dual-pane')||Date.now()<manualLockUntil)return;
+    const line=innerHeight*0.35;let cur=null;
+    nodes.forEach(n=>{if(n.getBoundingClientRect().top<=line)cur=n;});
+    if(!cur)cur=nodes[0];const v=cur.getAttribute('data-preview');if(v&&v!==previewPage)switchPage(v);
+  }
+  let tick=false;addEventListener('scroll',()=>{if(tick)return;tick=true;requestAnimationFrame(()=>{pick();tick=false;});},{passive:true});
+  addEventListener('resize',scalePreview);pick();
+}
+/* 可编辑追踪 */
+function initEditable(){
+  document.querySelectorAll('#prdContent h1,#prdContent h2,#prdContent h3,#prdContent p,#prdContent td,#prdContent li').forEach(el=>{
+    if(el.closest('style'))return;
+    el.setAttribute('contenteditable','true');el.setAttribute('data-original',el.textContent.trim());
+    el.addEventListener('blur',()=>{const changed=el.textContent.trim()!==el.getAttribute('data-original');
+      if(changed){el.setAttribute('data-changed','true');el.classList.add('edited-cell');}else{el.removeAttribute('data-changed');el.classList.remove('edited-cell');}});
+  });
+  /* 编辑态会吞掉链接点击：contenteditable 容器内的 <a> 单击不导航，必须逐个放行 */
+  document.querySelectorAll('#prdContent a').forEach(a=>a.setAttribute('contenteditable','false'));
+}
+function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.style.display='block';setTimeout(()=>t.style.display='none',2200);}
+function saveDoc(){
+  const html='<!DOCTYPE html>\n'+document.documentElement.outerHTML;
+  const blob=new Blob([html],{type:'text/html;charset=utf-8'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='维保计划复制-PRD.html';a.click();URL.revokeObjectURL(a.href);
+  showToast('已导出 PRD 文件，请用该文件覆盖原件并通知 AI');
+}
+async function copyAll(){
+  const node=document.getElementById('prdContent');
+  const html='<div style="font-family:Microsoft YaHei,sans-serif">'+node.innerHTML+'</div>';
+  try{
+    if(navigator.clipboard&&window.ClipboardItem){
+      const blob=new Blob([html],{type:'text/html'});
+      await navigator.clipboard.write([new ClipboardItem({'text/html':blob})]);showToast('已复制全文（含原型链接）');return;
+    }
+  }catch(e){}
+  const ta=document.createElement('textarea');ta.value=node.innerText;document.body.appendChild(ta);ta.select();
+  try{document.execCommand('copy');showToast('已复制全文（纯文本降级，原型链接未保留）');}catch(e){showToast('复制失败，请手动选择');}
+  ta.remove();
+}
+/* 面板拖拽改宽 */
+(function(){
+  const rz=document.getElementById('resizer');let dragging=false;
+  rz.addEventListener('mousedown',e=>{dragging=true;e.preventDefault();});
+  addEventListener('mousemove',e=>{if(!dragging)return;const w=Math.max(380,Math.min(900,innerWidth-e.clientX-36));
+    document.documentElement.style.setProperty('--panel-w',w+'px');scalePreview();});
+  addEventListener('mouseup',()=>dragging=false);
+})();
+addEventListener('load',()=>{renderSelect();scalePreview();initEditable();initScrollSync();
+  const m=location.hash.match(/preview=([\w-]+)/);if(m){previewPage=m[1];toggleDualPane();}
+});
+</script>
+</body>
+</html>
