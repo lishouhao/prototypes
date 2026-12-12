@@ -208,6 +208,14 @@
     background-repeat: no-repeat; background-position: right 10px center;
   }
   .filter .actions { margin-left: auto; display: flex; gap: 8px; }
+  /* 列表页筛选区：条件增至 6~8 项，收窄控件以便在 1366 宽度下尽量同行 */
+  #view-plan > .card > .filter .input, #view-plan > .card > .filter .select,
+  #view-task  > .card > .filter .input, #view-task  > .card > .filter .select { min-width: 140px; }
+  #view-plan > .card > .filter .input, #view-task > .card > .filter .input { width: 140px; }
+  /* 日期区间筛选：起 ~ 止 双输入，两框同填即闭区间，只填一端为单边不限 */
+  .filter .drange { display: flex; align-items: center; gap: 6px; }
+  .filter .drange .input { width: 122px; min-width: 122px; padding: 0 8px; }
+  .filter .drange .sep { font-size: 13px; color: var(--text-sub); }
   /* 选设备弹窗：三个筛选条件（设备名称/设备ID/设备类型）与「查询/重置」同行 */
   #planModalPick .filter { gap: 12px; }
   #planModalPick .filter .input { width: 136px; min-width: 136px; }
@@ -312,6 +320,24 @@
   .table th.col-check { background: #F4F6FA; z-index: 3; }
   .table tbody tr:hover .col-check, .table tbody tr:hover .col-actions { background: #FAFBFE; }
   .table .col-time { width: 90px; color: var(--text-sub); }
+  /* 任务列表共 12 列（新增「完成期限」列后），固定列宽以在 1366 宽度下避免横向滚动 */
+  #view-task .table { table-layout: fixed; }
+  #view-task .table th, #view-task .table td { padding-left: 8px; padding-right: 8px; }
+  #view-task .table td { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #view-task .table .col-check { width: 34px; }
+  #view-task .table .col-num { width: 40px; }
+  #view-task .table .col-id { width: 88px; }
+  #view-task .table th:nth-child(4)  { width: 104px; }
+  #view-task .table th:nth-child(5),
+  #view-task .table th:nth-child(6)  { width: 100px; }
+  #view-task .table th:nth-child(7)  { width: 80px; }
+  #view-task .table th:nth-child(8)  { width: 106px; }
+  #view-task .table th:nth-child(9)  { width: 76px; }
+  #view-task .table th:nth-child(10) { width: 82px; }
+  #view-task .table th:nth-child(11) { width: 84px; }
+  #view-task .table th:nth-child(12) { width: 178px; }
+  #view-task .table td.cell-ellipsis { max-width: none; }
+  #view-task .table td.col-actions { overflow: visible; text-overflow: clip; }
   /* 表单内已选设备表：名称过长按原型既有范式截断（同弹窗「设备ID」列），位置不折行 */
   #planDevWrap th:nth-child(3), #planDevWrap td:nth-child(3) {
     max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
@@ -874,6 +900,10 @@
       <h2 class="card-title">维保计划</h2>
       <div class="filter">
         <div class="field">
+          <label>维保计划编号</label>
+          <input class="input" placeholder="请输入" id="planFId">
+        </div>
+        <div class="field">
           <label>维保计划名称</label>
           <input class="input" placeholder="请输入" id="planFName">
         </div>
@@ -884,6 +914,22 @@
             <option value="1">启用</option>
             <option value="0">停用</option>
           </select>
+        </div>
+        <div class="field">
+          <label>排程类型</label>
+          <select class="select" id="planFSched">
+            <option value="">请选择</option>
+            <option value="loop">周期循环</option>
+            <option value="fixed">日历定点</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>维保标准</label>
+          <select class="select" id="planFStd"><option value="">请选择</option></select>
+        </div>
+        <div class="field">
+          <label>设备类型</label>
+          <select class="select" id="planFDevType"><option value="">请选择</option></select>
         </div>
         <div class="actions">
           <button class="btn btn-primary" id="planBtnSearch">
@@ -936,6 +982,10 @@
     <h2 class="card-title">维保任务</h2>
     <div class="filter">
         <div class="field">
+          <label>任务编号</label>
+          <input class="input" id="taskFId" placeholder="请输入">
+        </div>
+        <div class="field">
           <label>任务名称</label>
           <input class="input" id="taskFName" placeholder="请输入">
         </div>
@@ -952,6 +1002,30 @@
         <div class="field">
           <label>任务时长</label>
           <input class="input" id="taskFTime" placeholder="请输入">
+        </div>
+        <div class="field">
+          <label>维保日期</label>
+          <div class="drange">
+            <input type="date" class="input" id="taskFDateFrom" title="起始日期">
+            <span class="sep">~</span>
+            <input type="date" class="input" id="taskFDateTo" title="结束日期">
+          </div>
+        </div>
+        <div class="field">
+          <label>完成期限</label>
+          <div class="drange">
+            <input type="date" class="input" id="taskFDueFrom" title="起始日期">
+            <span class="sep">~</span>
+            <input type="date" class="input" id="taskFDueTo" title="结束日期">
+          </div>
+        </div>
+        <div class="field">
+          <label>维保标准</label>
+          <select class="select" id="taskFStd"><option value="">请选择</option></select>
+        </div>
+        <div class="field">
+          <label>设备类型</label>
+          <select class="select" id="taskFDevType"><option value="">请选择</option></select>
         </div>
         <div class="actions">
           <button class="btn btn-primary" id="taskBtnSearch">
@@ -976,6 +1050,7 @@
               <th>任务编号</th>
               <th>任务名称</th>
               <th>维保日期</th>
+              <th>完成期限</th>
               <th>排程类型</th>
               <th>维保标准</th>
               <th>任务状态</th>
@@ -1426,6 +1501,8 @@
       { name: '测试维修标准',   major: '维修',     items: ['检查滤网','检查运行状态'] },
       { name: 'Codex暖通维保标准-20260724', major: 'Codex暖通专业', items: ['检查末端设备并清理滤网','监测温度、...'] },
     ];
+    // 暴露给「维保计划 / 维保任务」列表筛选的「维保标准」下拉，保证筛选选项与标准管理同源
+    window.MB_STD_LIST = data;
     const tbody = document.getElementById('stdTbody');
     function render() {
       tbody.innerHTML = data.map((r, i) => {
@@ -1442,6 +1519,8 @@
           </tr>`;
       }).join('');
       document.getElementById('stdTotal').textContent = data.length;
+      // 标准增删改后，同步刷新计划/任务列表的「维保标准」筛选选项
+      (window.MB_STD_REFRESHERS || []).forEach(fn => { try { fn(); } catch (e) {} });
     }
     render();
 
@@ -1651,19 +1730,36 @@
       }
     });
     const data = [
-      { id: 'BM2089972849...', name: 'T 维保计划创建0819...', sched: 'loop', rule: '2026年08月19日；每2天', std: 'T 维保要求0819...', enabled: true, req:'one', limit: 5, devices: [] },
-      { id: 'BM2084112236...', name: 'ceshi', sched: 'fixed', rule: '每月；3日', std: '测试维修标准', enabled: true, req:'one', limit: 5, devices: [] },
-      { id: 'BM2083110255...', name: '333', sched: 'fixed', rule: '每年；8月1日', std: '测试维修标准', enabled: true, req:'one', limit: 7, devices: [] },
-      { id: 'BM2083110194...', name: '222', sched: 'fixed', rule: '每年；8月1日', std: 'Codex暖通维保...', enabled: true, req:'one', limit: 7, devices: [] },
-      { id: 'BM2083033571...', name: '111', sched: 'fixed', rule: '每年；8月1日、...', std: 'Codex暖通维保...', enabled: true, req:'one', limit: 15, devices: [] },
-      { id: 'BM2083016631...', name: '测试定点每月', sched: 'fixed', rule: '每月；3日、7日', std: '测试维修标准', enabled: true, req:'one', limit: 3, devices: [] },
-      { id: 'BM2082752941...', name: '111', sched: 'loop', rule: '2026年07月24日...', std: '测试维修标准', enabled: true, req:'one', limit: 2, devices: [] },
+      { id: 'BM2089972849...', name: 'T 维保计划创建0819...', sched: 'loop', rule: '2026年08月19日；每2天', std: 'T 维保要求081902', enabled: true, req:'one', limit: 5, devType: '电梯', devices: [] },
+      { id: 'BM2084112236...', name: 'ceshi', sched: 'fixed', rule: '每月；3日', std: '测试维修标准', enabled: true, req:'one', limit: 5, devType: '空调', devices: [] },
+      { id: 'BM2083110255...', name: '333', sched: 'fixed', rule: '每年；8月1日', std: '测试维修标准', enabled: true, req:'one', limit: 7, devType: '水泵', devices: [] },
+      { id: 'BM2083110194...', name: '222', sched: 'fixed', rule: '每年；8月1日', std: 'Codex暖通维保标准-20260724', enabled: true, req:'one', limit: 7, devType: '电表', devices: [] },
+      { id: 'BM2083033571...', name: '111', sched: 'fixed', rule: '每年；8月1日、...', std: 'Codex暖通维保标准-20260724', enabled: true, req:'one', limit: 15, devType: '消防主机', devices: [] },
+      { id: 'BM2083016631...', name: '测试定点每月', sched: 'fixed', rule: '每月；3日、7日', std: '测试维修标准', enabled: true, req:'one', limit: 3, devType: '门禁', devices: [] },
+      { id: 'BM2082752941...', name: '111', sched: 'loop', rule: '2026年07月24日...', std: '测试维修标准', enabled: true, req:'one', limit: 2, devType: '摄像头', devices: [] },
     ];
     const tbody = document.getElementById('planTbody');
+    let planFiltered = null;
     function render() {
-      tbody.innerHTML = data.map((r, i) => `
+      const list = planFiltered || data;
+      if (!list.length) {
+        tbody.innerHTML = `<tr><td colspan="9">
+          <div class="empty">
+            <svg viewBox="0 0 80 80" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M14 30h52v32a4 4 0 0 1-4 4H18a4 4 0 0 1-4-4V30z" stroke-linejoin="round"/>
+              <path d="M14 30l8-12h36l8 12" stroke-linejoin="round"/>
+              <path d="M40 42v14M40 60h.01" stroke-linecap="round"/>
+            </svg>暂无数据
+          </div>
+        </td></tr>`;
+        document.getElementById('planTotal').textContent = '0';
+        return;
+      }
+      tbody.innerHTML = list.map((r, idx) => {
+        const i = data.indexOf(r);
+        return `
         <tr>
-          <td class="col-num">${i+1}</td>
+          <td class="col-num">${idx+1}</td>
           <td class="col-id" title="${r.id}">${r.id}</td>
           <td>${r.name}</td>
           <td>${r.sched === 'loop' ? '周期循环' : '日历定点'}</td>
@@ -1682,10 +1778,55 @@
             <a class="btn-danger" data-del="${i}">删除</a>
           </td>
         </tr>
-      `).join('');
-      document.getElementById('planTotal').textContent = data.length;
+        `;
+      }).join('');
+      document.getElementById('planTotal').textContent = list.length;
     }
     render();
+
+    // ===== 列表筛选：编号/名称/状态/排程类型/维保标准/设备类型 =====
+    const planFStd = document.getElementById('planFStd');
+    const planFDevType = document.getElementById('planFDevType');
+    // 维保标准下拉：数据源为「维保标准管理」全量标准（非当前列表已有值去重）
+    function fillPlanStdOptions(){
+      const cur = planFStd.value;
+      planFStd.innerHTML = '<option value="">请选择</option>';
+      (window.MB_STD_LIST || []).forEach(r => {
+        const o = document.createElement('option'); o.value = r.name; o.textContent = r.name;
+        planFStd.appendChild(o);
+      });
+      if (cur) planFStd.value = cur;
+    }
+    (function fillPlanFilters(){
+      fillPlanStdOptions();
+      DEV_TYPE_DICT.forEach(t => {
+        const o = document.createElement('option'); o.value = t.type; o.textContent = t.type; planFDevType.appendChild(o);
+      });
+    })();
+    (window.MB_STD_REFRESHERS = window.MB_STD_REFRESHERS || []).push(fillPlanStdOptions);
+    document.getElementById('planBtnSearch').addEventListener('click', () => {
+      const id   = document.getElementById('planFId').value.trim().toLowerCase();
+      const nm   = document.getElementById('planFName').value.trim().toLowerCase();
+      const st   = document.getElementById('planFStatus').value;
+      const sch  = document.getElementById('planFSched').value;
+      const std  = planFStd.value;
+      const dt   = planFDevType.value;
+      planFiltered = data.filter(r =>
+        (!id  || r.id.toLowerCase().includes(id)) &&
+        (!nm  || r.name.toLowerCase().includes(nm)) &&
+        (!st  || String(r.enabled ? 1 : 0) === st) &&
+        (!sch || r.sched === sch) &&
+        (!std || (r.std || '') === std) &&
+        (!dt  || r.devType === dt));
+      render();
+    });
+    document.getElementById('planBtnReset').addEventListener('click', () => {
+      ['planFId','planFName','planFStatus','planFSched','planFStd','planFDevType'].forEach(id => {
+        document.getElementById(id).value = '';
+      });
+      planFiltered = null;
+      render();
+    });
 
     const selMajor = document.getElementById('planSelMajor');
     const selStd   = document.getElementById('planSelStd');
@@ -2196,21 +2337,21 @@
       toast('正在打开审批详情（工单 ' + (r.approvalNo || r.id) + '）', 'info');
     }
     const data = [
-      { id: 'WBTEST2026080301', name: '111-待分配测试任务-20260803', date: '2026-08-03', sched: '周期循环', std: '测试维修标准', status: 'done', duration: 9589, dueTime:'2026-08-03', submitTime:'2026-08-03', approvalStatus:'审批通过', approvalNo:'SP20260803-01', delayCount:1, delayRecords:[{applyTime:'2026-08-01 09:12', fromDue:'2026-07-30', toDue:'2026-08-03', reason:'设备停机协调'}] },
-      { id: 'WBTEST2026080302', name: '222-待分配测试任务-20260803', date: '2026-08-03', sched: '日历定点', std: 'Codex暖通...', status: 'todo', duration: null, dueTime:'2026-08-10' },
-      { id: 'WBTEST2026080303', name: '测试定点每月-20260803', date: '2026-08-03', sched: '日历定点', std: '测试维修标准', status: 'cancelled', duration: null, dueTime:'2026-08-05', approvalStatus:'已取消', approvalNo:'SP20260803-03' },
-      { id: 'WBTEST2026080304', name: '333-待分配测试任务-20260803', date: '2026-08-03', sched: '日历定点', std: '测试维修标准', status: 'running', duration: null, dueTime:'2026-08-12' },
-      { id: 'WBTEST2026080305', name: '444-待分配测试任务-20260803', date: '2026-08-03', sched: '日历定点', std: 'Codex暖通...', status: 'todo', duration: null, dueTime:'2026-08-22' },
-      { id: 'WBTEST2026080306', name: '555-待分配测试任务-20260803', date: '2026-08-03', sched: '日历定点', std: '测试维修标准', status: 'todo', duration: null, dueTime:'2026-08-22' },
-      { id: 'WBTEST2026080307', name: '666-待分配测试任务-20260803', date: '2026-08-03', sched: '日历定点', std: '测试维修标准', status: 'running', duration: null, dueTime:'2026-08-15', submitTime:'2026-08-18', approvalStatus:'审批中', approvalNo:'SP20260803-07' },
-      { id: 'WBTEST2026080308', name: '777-待分配测试任务-20260803', date: '2026-08-03', sched: '日历定点', std: 'Codex暖通...', status: 'running', duration: null, dueTime:'2026-08-20' },
-      { id: 'WBTEST2026080309', name: '888-待分配测试任务-20260803', date: '2026-08-03', sched: '日历定点', std: '测试维修标准', status: 'todo', duration: null, dueTime:'2026-08-25' },
-      { id: 'WBTEST2026080310', name: '999-待分配测试任务-20260803', date: '2026-08-03', sched: '日历定点', std: '测试维修标准', status: 'cancelled', duration: null, dueTime:'2026-08-05', approvalStatus:'已取消', approvalNo:'SP20260803-10' },
-      { id: 'WBTEST2026080311', name: 'A-20260803', date: '2026-08-03', sched: '日历定点', std: '测试维修标准', status: 'done', duration: 6240, dueTime:'2026-08-03', submitTime:'2026-08-03', approvalStatus:'审批通过', approvalNo:'SP20260803-11' },
-      { id: 'WBTEST2026080312', name: 'B-20260803', date: '2026-08-03', sched: '日历定点', std: 'Codex暖通...', status: 'running', duration: null, dueTime:'2026-08-18' },
-      { id: 'WBTEST2026080313', name: 'C-20260803', date: '2026-08-03', sched: '日历定点', std: '测试维修标准', status: 'todo', duration: null, dueTime:'2026-08-28' },
-      { id: 'WBTEST2026080314', name: 'D-20260803', date: '2026-08-03', sched: '日历定点', std: '测试维修标准', status: 'cancelled', duration: null, dueTime:'2026-08-05', approvalStatus:'已取消', approvalNo:'SP20260803-14' },
-      { id: 'WBTEST2026080315', name: 'E-20260803', date: '2026-08-03', sched: '日历定点', std: 'Codex暖通...', status: 'done', duration: 3120, dueTime:'2026-08-03', submitTime:'2026-08-04', approvalStatus:'审批不通过', approvalNo:'SP20260803-15' },
+      { id: 'WBTEST2026080301', name: '111-待分配测试任务-20260803', date: '2026-08-03', sched: '周期循环', devType: '电梯', std: '测试维修标准', status: 'done', duration: 9589, dueTime:'2026-08-03', submitTime:'2026-08-03', approvalStatus:'审批通过', approvalNo:'SP20260803-01', delayCount:1, delayRecords:[{applyTime:'2026-08-01 09:12', fromDue:'2026-07-30', toDue:'2026-08-03', reason:'设备停机协调'}] },
+      { id: 'WBTEST2026080302', name: '222-待分配测试任务-20260803', date: '2026-08-03', sched: '日历定点', devType: '空调', std: 'Codex暖通维保标准-20260724', status: 'todo', duration: null, dueTime:'2026-08-10' },
+      { id: 'WBTEST2026080303', name: '测试定点每月-20260803', date: '2026-08-03', sched: '日历定点', devType: '水泵', std: '测试维修标准', status: 'cancelled', duration: null, dueTime:'2026-08-05', approvalStatus:'已取消', approvalNo:'SP20260803-03' },
+      { id: 'WBTEST2026080304', name: '333-待分配测试任务-20260803', date: '2026-08-03', sched: '日历定点', devType: '电表', std: '测试维修标准', status: 'running', duration: null, dueTime:'2026-08-12' },
+      { id: 'WBTEST2026080305', name: '444-待分配测试任务-20260803', date: '2026-08-03', sched: '日历定点', devType: '消防主机', std: 'Codex暖通维保标准-20260724', status: 'todo', duration: null, dueTime:'2026-08-22' },
+      { id: 'WBTEST2026080306', name: '555-待分配测试任务-20260803', date: '2026-08-03', sched: '日历定点', devType: '门禁', std: '测试维修标准', status: 'todo', duration: null, dueTime:'2026-08-22' },
+      { id: 'WBTEST2026080307', name: '666-待分配测试任务-20260803', date: '2026-08-03', sched: '日历定点', devType: '摄像头', std: '测试维修标准', status: 'running', duration: null, dueTime:'2026-08-15', submitTime:'2026-08-18', approvalStatus:'审批中', approvalNo:'SP20260803-07' },
+      { id: 'WBTEST2026080308', name: '777-待分配测试任务-20260803', date: '2026-08-03', sched: '日历定点', devType: '照明回路', std: 'Codex暖通维保标准-20260724', status: 'running', duration: null, dueTime:'2026-08-20' },
+      { id: 'WBTEST2026080309', name: '888-待分配测试任务-20260803', date: '2026-08-03', sched: '日历定点', devType: '电梯', std: '测试维修标准', status: 'todo', duration: null, dueTime:'2026-08-25' },
+      { id: 'WBTEST2026080310', name: '999-待分配测试任务-20260803', date: '2026-08-03', sched: '日历定点', devType: '空调', std: '测试维修标准', status: 'cancelled', duration: null, dueTime:'2026-08-05', approvalStatus:'已取消', approvalNo:'SP20260803-10' },
+      { id: 'WBTEST2026080311', name: 'A-20260803', date: '2026-08-03', sched: '日历定点', devType: '水泵', std: '测试维修标准', status: 'done', duration: 6240, dueTime:'2026-08-03', submitTime:'2026-08-03', approvalStatus:'审批通过', approvalNo:'SP20260803-11' },
+      { id: 'WBTEST2026080312', name: 'B-20260803', date: '2026-08-03', sched: '日历定点', devType: '电表', std: 'Codex暖通维保标准-20260724', status: 'running', duration: null, dueTime:'2026-08-18' },
+      { id: 'WBTEST2026080313', name: 'C-20260803', date: '2026-08-03', sched: '日历定点', devType: '消防主机', std: '测试维修标准', status: 'todo', duration: null, dueTime:'2026-08-28' },
+      { id: 'WBTEST2026080314', name: 'D-20260803', date: '2026-08-03', sched: '日历定点', devType: '门禁', std: '测试维修标准', status: 'cancelled', duration: null, dueTime:'2026-08-05', approvalStatus:'已取消', approvalNo:'SP20260803-14' },
+      { id: 'WBTEST2026080315', name: 'E-20260803', date: '2026-08-03', sched: '日历定点', devType: '摄像头', std: 'Codex暖通维保标准-20260724', status: 'done', duration: 3120, dueTime:'2026-08-03', submitTime:'2026-08-04', approvalStatus:'审批不通过', approvalNo:'SP20260803-15' },
     ];
     // 任务扩展数据：维保报告（设备+标准项执行结果）与流转记录
     const taskExtras = {
@@ -2335,6 +2476,7 @@
           <td class="col-id" title="${r.id}">${r.id}</td>
           <td class="cell-ellipsis" title="${r.name}">${od}${r.name}</td>
           <td>${r.date}</td>
+          <td>${r.dueTime || '—'}</td>
           <td>${r.sched}</td>
           <td class="cell-ellipsis" title="${r.std}">${r.std}</td>
           <td><span class="tag ${s.tag}">${s.t}</span></td>
@@ -2476,16 +2618,56 @@
       toast(`已批量指派 ${currentAssign.length} 个任务给 ${u}`, 'success');
     });
 
+    // ===== 列表筛选：编号/名称/状态/时长/维保日期/完成期限/维保标准/设备类型 =====
+    const taskFStd = document.getElementById('taskFStd');
+    const taskFDevType = document.getElementById('taskFDevType');
+    const TASK_DEV_TYPES = ['门禁','摄像头','电表','水表','信息发布终端','空气质量探测器','空调','水泵','电梯','消防主机','照明回路','灌溉阀门'];
+    // 维保标准下拉：数据源为「维保标准管理」全量标准（非当前列表已有值去重）
+    function fillTaskStdOptions(){
+      const cur = taskFStd.value;
+      taskFStd.innerHTML = '<option value="">请选择</option>';
+      (window.MB_STD_LIST || []).forEach(r => {
+        const o = document.createElement('option'); o.value = r.name; o.textContent = r.name;
+        taskFStd.appendChild(o);
+      });
+      if (cur) taskFStd.value = cur;
+    }
+    (function fillTaskFilters(){
+      fillTaskStdOptions();
+      TASK_DEV_TYPES.forEach(v => {
+        const o = document.createElement('option'); o.value = v; o.textContent = v; taskFDevType.appendChild(o);
+      });
+    })();
+    (window.MB_STD_REFRESHERS = window.MB_STD_REFRESHERS || []).push(fillTaskStdOptions);
     document.getElementById('taskBtnSearch').addEventListener('click', () => {
-      const n = document.getElementById('taskFName').value.trim().toLowerCase();
-      const s = document.getElementById('taskFStatus').value;
-      const t = document.getElementById('taskFTime').value.trim();
+      const id  = document.getElementById('taskFId').value.trim().toLowerCase();
+      const n   = document.getElementById('taskFName').value.trim().toLowerCase();
+      const s   = document.getElementById('taskFStatus').value;
+      const t   = document.getElementById('taskFTime').value.trim();
+      const dF  = document.getElementById('taskFDateFrom').value;
+      const dT  = document.getElementById('taskFDateTo').value;
+      const uF  = document.getElementById('taskFDueFrom').value;
+      const uT  = document.getElementById('taskFDueTo').value;
+      const std = taskFStd.value;
+      const dt  = taskFDevType.value;
+      // 区间合法性：起始不得晚于结束
+      if ((dF && dT && dF > dT) || (uF && uT && uF > uT)) {
+        toast('起始日期不能晚于结束日期', 'warn');
+        return;
+      }
       const filtered = data.filter(r =>
-        (!n || r.name.toLowerCase().includes(n) || r.id.toLowerCase().includes(n)) &&
-        (!s || r.status === s) &&
-        (!t || String(r.duration == null ? '' : r.duration).includes(t)));
+        (!id  || r.id.toLowerCase().includes(id)) &&
+        (!n   || r.name.toLowerCase().includes(n) || r.id.toLowerCase().includes(n)) &&
+        (!s   || r.status === s) &&
+        (!t   || String(r.duration == null ? '' : r.duration).includes(t)) &&
+        (!dF  || (r.date || '') >= dF) &&
+        (!dT  || (r.date || '') <= dT) &&
+        (!uF  || (r.dueTime || '') >= uF) &&
+        (!uT  || (r.dueTime || '') <= uT) &&
+        (!std || (r.std || '') === std) &&
+        (!dt  || r.devType === dt));
       if (filtered.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="10">
+        tbody.innerHTML = `<tr><td colspan="11">
           <div class="empty">
             <svg viewBox="0 0 80 80" fill="none" stroke="currentColor" stroke-width="2">
               <path d="M14 30h52v32a4 4 0 0 1-4 4H18a4 4 0 0 1-4-4V30z" stroke-linejoin="round"/>
@@ -2495,18 +2677,24 @@
           </div>
         </td></tr>`;
       } else {
-        tbody.innerHTML = filtered.map((r) => {
+        tbody.innerHTML = filtered.map((r, idx) => {
           const i = data.indexOf(r);
           const sx = statusMap[r.status] || statusMap.todo;
+          const app = r.approvalStatus ? APPROVAL[r.approvalStatus] : null;
+          const appTag = app
+            ? `<span class="tag ${app} tag-approval" data-approval="${i}">${r.approvalStatus}</span>`
+            : `<span class="tag tag-gray">待提交</span>`;
           return `<tr>
             <td class="col-check"><label class="checkbox"><input type="checkbox" data-pick="${i}" ${checkedIds.has(i)?'checked':''}/><span class="box"></span></label></td>
-            <td class="col-num">${i+1}</td>
+            <td class="col-num">${idx+1}</td>
             <td class="col-id" title="${r.id}">${r.id}</td>
             <td class="cell-ellipsis" title="${r.name}">${r.name}</td>
             <td>${r.date}</td>
+            <td>${r.dueTime || '—'}</td>
             <td>${r.sched}</td>
             <td class="cell-ellipsis" title="${r.std}">${r.std}</td>
             <td><span class="tag ${sx.tag}">${sx.t}</span></td>
+            <td>${appTag}</td>
             <td class="col-time">${r.duration != null ? fmtDur(r.duration) : '—'}</td>
             <td class="col-actions">
               <a class="btn-link" data-detail="${i}">详情</a>
@@ -2515,16 +2703,28 @@
             </td>
           </tr>`;
         }).join('');
+        tbody.querySelectorAll('[data-approval]').forEach(a => a.addEventListener('click', () => jumpApproval(data[+a.dataset.approval])));
       }
       document.getElementById('taskTotal').textContent = filtered.length;
       refreshCkAll();
     });
     document.getElementById('taskBtnReset').addEventListener('click', () => {
-      document.getElementById('taskFName').value = '';
-      document.getElementById('taskFStatus').value = '';
-      document.getElementById('taskFTime').value = '';
+      ['taskFId','taskFName','taskFStatus','taskFTime','taskFDateFrom','taskFDateTo','taskFDueFrom','taskFDueTo','taskFStd','taskFDevType'].forEach(id => {
+        document.getElementById(id).value = '';
+      });
       render();
     });
+  })();
+
+  // 支持 URL hash 直达指定视图（供 PRD 原型列链接/内嵌使用）：#std / #plan / #task
+  (function(){
+    const valid = ['std', 'plan', 'task'];
+    function go(){
+      const h = (location.hash || '').replace('#', '').toLowerCase();
+      if (valid.includes(h) && typeof switchView === 'function') switchView(h);
+    }
+    window.addEventListener('hashchange', go);
+    go();
   })();
 </script>
 
