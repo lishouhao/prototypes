@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>维保计划复制 · 交互原型</title>
+<style>
+:root{--primary:#4165EC;--text:#1f2937;--sub:#6b7280;--line:#e5e7eb;--bg:#f5f6fa}
+*{box-sizing:border-box}
+body{font-family:"Microsoft YaHei","微软雅黑","PingFang SC",sans-serif;color:var(--text);margin:0;background:#fff;font-size:14px}
+.app{padding:20px 24px;min-height:720px}
+.hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.hd h1{font-size:20px;margin:0}
+.hd .crumb{color:var(--sub);font-size:12px;margin-bottom:6px}
+.btn{border:none;border-radius:4px;padding:8px 16px;font-size:14px;cursor:pointer}
+.btn-primary{background:var(--primary);color:#fff}
+.btn-ghost{background:#fff;border:1px solid var(--line);color:var(--text)}
+.toolbar{display:flex;gap:10px;align-items:center;margin-bottom:14px;flex-wrap:wrap}
+.toolbar input,.toolbar select{border:1px solid var(--line);border-radius:4px;padding:7px 10px;font-size:13px;background:#fff}
+table{width:100%;border-collapse:collapse;table-layout:fixed}
+th,td{border-bottom:1px solid var(--line);padding:11px 10px;text-align:left;font-size:13px;word-break:break-word}
+th{background:#fafafa;color:var(--sub);font-weight:600}
+.switch{position:relative;display:inline-block;width:36px;height:20px}
+.switch input{opacity:0;width:0;height:0}
+.slider{position:absolute;inset:0;background:#cbd5e1;border-radius:20px;transition:.2s;cursor:pointer}
+.slider:before{content:"";position:absolute;width:14px;height:14px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s}
+input:checked+.slider{background:var(--primary)}
+input:checked+.slider:before{transform:translateX(16px)}
+.ops a{color:var(--primary);cursor:pointer;margin-right:10px;text-decoration:none}
+.ops a.del{color:#dc2626}
+.ellipsis{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
+.foot{display:flex;justify-content:space-between;align-items:center;margin-top:14px;color:var(--sub);font-size:12px}
+.tag{display:inline-block;background:#eef2ff;color:var(--primary);border-radius:4px;padding:2px 8px;font-size:12px;margin-left:6px}
+.tag.new{background:#ecfdf5;color:#059669}
+.toast{position:fixed;top:20px;left:50%;transform:translateX(-50%);background:#10b981;color:#fff;padding:10px 20px;border-radius:6px;z-index:99;display:none;box-shadow:0 6px 20px rgba(0,0,0,.15)}
+.toast.err{background:#dc2626}
+.hint{background:#fff7e6;border-left:3px solid #f59e0b;padding:8px 12px;font-size:12px;color:#92400e;border-radius:4px;margin-bottom:12px}
+/* 抽屉 */
+.drawer-mask{position:fixed;inset:0;background:rgba(0,0,0,.3);display:none;z-index:50}
+.drawer{position:fixed;right:0;top:0;height:100%;width:520px;background:#fff;box-shadow:-4px 0 20px rgba(0,0,0,.15);transform:translateX(100%);transition:.25s;z-index:51;display:flex;flex-direction:column}
+.drawer.open{transform:translateX(0)}
+.drawer .dh{padding:16px 20px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;font-weight:700}
+.drawer .db{flex:1;overflow:auto;padding:20px}
+.drawer .df{padding:14px 20px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:10px}
+.field{margin-bottom:16px}
+.field label{display:block;margin-bottom:6px;font-weight:600}
+.field .val{padding:9px 11px;border:1px solid var(--line);border-radius:4px;background:#fafafa;color:var(--text)}
+.readonly-note{background:#f0f5ff;color:#1e40af;padding:8px 12px;border-radius:4px;font-size:12px;margin-bottom:16px}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="hd">
+    <div><div class="crumb">设备管理 / 维保计划</div><h1>维保计划</h1></div>
+    <button class="btn btn-primary" onclick="toast('新建流程沿用现有原型，本原型聚焦复制')">+ 新建维保计划</button>
+  </div>
+  <div class="hint">本原型演示「复制」：点击任一行的复制，即刻生成一份配置相同的新计划（名称加"(副本)"、编号新生成、启用态继承、排程原样保留）。</div>
+  <div class="toolbar">
+    <input id="fName" placeholder="计划名称" style="width:160px">
+    <select id="fStatus"><option value="">全部状态</option><option value="1">启用</option><option value="0">停用</option></select>
+    <button class="btn btn-ghost" onclick="render()">查询</button>
+    <button class="btn btn-ghost" onclick="document.getElementById('fName').value='';document.getElementById('fStatus').value='';render()">重置</button>
+    <span style="margin-left:auto;color:var(--sub)">共 <b id="total">0</b> 条</span>
+  </div>
+  <table>
+    <colgroup><col style="width:50px"><col style="width:130px"><col><col style="width:90px"><col style="width:200px"><col style="width:80px"><col style="width:90px"><col style="width:190px"></colgroup>
+    <thead><tr><th>序号</th><th>编号</th><th>计划名称</th><th>排程类型</th><th>排程规则</th><th>执行时限</th><th>启用</th><th>操作</th></tr></thead>
+    <tbody id="tb"></tbody>
+  </table>
+  <div class="foot"><span>桌面管理端 · 复制功能原型</span><span id="stateNote"></span></div>
+</div>
+
+<div class="drawer-mask" id="mask" onclick="closeDrawer()"></div>
+<div class="drawer" id="drawer">
+  <div class="dh"><span>维保计划详情</span><button class="btn btn-ghost" onclick="closeDrawer()">关闭</button></div>
+  <div class="db" id="drawerBody"></div>
+  <div class="df"><button class="btn btn-ghost" onclick="closeDrawer()">返回</button></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const seed=[
+ {id:'BM20260301001',name:'空调季度维保',sched:'周期循环',rule:'2026年03月01日；每30天',limit:'1 天',enabled:true},
+ {id:'BM20260305002',name:'配电房月检',sched:'日历定点',rule:'每月；15日',limit:'2 天',enabled:true},
+ {id:'BM20260401003',name:'消防系统年检',sched:'日历定点',rule:'每年；6月20日、12月20日',limit:'3 天',enabled:false},
+ {id:'BM20260420004',name:'电梯半年度保养',sched:'周期循环',rule:'2026年04月20日；每180天',limit:'1 天',enabled:true}
+];
+let data=[...seed],lastCopied=null;
+function copyName(name){
+  const m=name.match(/^(.*)\(副本(?:(\d+))?\)$/);
+  if(m){const base=m[1],n=m[2]?parseInt(m[2])+1:2;return base+'(副本'+n+')';}
+  return name+'(副本)';
+}
+function fmtId(){return 'BM'+Date.now().toString().slice(-11);}
+function render(){
+  const nm=document.getElementById('fName').value.trim(),st=document.getElementById('fStatus').value;
+  const list=data.filter(r=>(!nm||r.name.includes(nm))&&(!st||String(r.enabled?1:0)===st));
+  document.getElementById('tb').innerHTML=list.map(r=>{
+    const i=data.indexOf(r),isCopy=lastCopied===r.id;
+    return '<tr>'+
+      '<td>'+(i+1)+'</td>'+
+      '<td title="'+r.id+'">'+r.id+'</td>'+
+      '<td><span class="ellipsis" title="'+r.name+'">'+r.name+'</span>'+(isCopy?'<span class="tag new">新复制</span>':'')+'</td>'+
+      '<td>'+r.sched+'</td>'+
+      '<td><span class="ellipsis" title="'+r.rule+'">'+r.rule+'</span></td>'+
+      '<td>'+r.limit+'</td>'+
+      '<td><label class="switch"><input type="checkbox" '+(r.enabled?'checked':'')+' onchange="data['+i+'].enabled=this.checked"><span class="slider"></span></label></td>'+
+      '<td class="ops"><a onclick="showDetail('+i+')">详情</a><a onclick="toast(\'编辑流程沿用现有原型\')">编辑</a><a onclick="copyPlan('+i+')">复制</a><a class="del" onclick="delPlan('+i+')">删除</a></td>'+
+    '</tr>';
+  }).join('');
+  document.getElementById('total').textContent=list.length;
+  document.getElementById('stateNote').textContent=isCopyState()?'已生成副本，可点「详情」查看继承字段':'';
+}
+function isCopyState(){return location.hash==='#plan-copy-result'||lastCopied!==null;}
+function copyPlan(i){
+  const src=data[i];
+  const cp={id:fmtId(),name:copyName(src.name),sched:src.sched,rule:src.rule,limit:src.limit,enabled:src.enabled};
+  data.unshift(cp);lastCopied=cp.id;
+  if(location.hash==='#plan-list'||location.hash==='#plan-copy-result')history.replaceState(null,'','#plan-copy-result');
+  render();toast('复制成功：'+cp.name);
+}
+function delPlan(i){if(confirm('确认删除该维保计划？')){data.splice(i,1);render();toast('删除成功');}}
+function showDetail(i){
+  const r=data[i];
+  document.getElementById('drawerBody').innerHTML=
+    '<div class="readonly-note">副本与源计划无联动，各自独立启停与生成任务。</div>'+
+    '<div class="field"><label>计划编号</label><div class="val">'+r.id+'</div></div>'+
+    '<div class="field"><label>计划名称</label><div class="val">'+r.name+'</div></div>'+
+    '<div class="field"><label>排程类型</label><div class="val">'+r.sched+'</div></div>'+
+    '<div class="field"><label>排程规则</label><div class="val">'+r.rule+'（原样继承）</div></div>'+
+    '<div class="field"><label>执行时限</label><div class="val">'+r.limit+'</div></div>'+
+    '<div class="field"><label>启用状态</label><div class="val">'+(r.enabled?'启用（继承源计划）':'停用（继承源计划）')+'</div></div>';
+  document.getElementById('mask').style.display='block';
+  document.getElementById('drawer').classList.add('open');
+}
+function closeDrawer(){document.getElementById('mask').style.display='none';document.getElementById('drawer').classList.remove('open');}
+function toast(msg,err){const t=document.getElementById('toast');t.textContent=msg;t.className='toast'+(err?' err':'');t.style.display='block';setTimeout(()=>t.style.display='none',2200);}
+window.addEventListener('hashchange',()=>{if(location.hash!=='#plan-copy-result')lastCopied=null;render();});
+render();
+</script>
+</body>
+</html>
