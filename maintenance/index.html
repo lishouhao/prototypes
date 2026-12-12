@@ -220,6 +220,37 @@
   #planModalPick .filter { gap: 12px; }
   #planModalPick .filter .input { width: 136px; min-width: 136px; }
 
+  /* ============== 维保标准多选下拉（计划/任务列表筛选共用） ============== */
+  .mstd { position: relative; width: 140px; }
+  .mstd-trigger {
+    width: 100%; height: 32px; padding: 0 26px 0 12px;
+    background: var(--bg-input); border: 1px solid var(--border);
+    border-radius: var(--radius-btn); color: var(--text-main);
+    font-size: 14px; text-align: left; cursor: pointer;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    position: relative;
+  }
+  .mstd-trigger::after {
+    content: ''; position: absolute; right: 11px; top: 12px;
+    width: 6px; height: 6px; border-right: 1.5px solid #8F9098;
+    border-bottom: 1.5px solid #8F9098; transform: rotate(45deg);
+  }
+  .mstd.open .mstd-trigger { border-color: var(--primary); background: #fff; }
+  .mstd-panel {
+    position: absolute; left: 0; top: calc(100% + 4px); z-index: 45;
+    width: 240px; max-height: 264px; overflow-y: auto; padding: 6px;
+    background: #fff; border: 1px solid var(--border-light);
+    border-radius: var(--radius-btn); box-shadow: 0 6px 18px rgba(20,26,48,.12);
+    display: none;
+  }
+  .mstd.open .mstd-panel { display: block; }
+  .mstd-panel .mstd-row {
+    display: flex; align-items: center; gap: 6px; padding: 6px;
+    border-radius: 3px; font-size: 14px; color: var(--text-main); cursor: pointer;
+  }
+  .mstd-panel .mstd-row:hover { background: #F3F5FF; }
+  .mstd-panel .mstd-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
   /* ============== Combo（可模糊查询的单选下拉） ============== */
   .combo { position: relative; }
   .combo .input { padding-right: 30px; }
@@ -915,10 +946,6 @@
       <h2 class="card-title">维保计划</h2>
       <div class="filter">
         <div class="field">
-          <label>维保计划编号</label>
-          <input class="input" placeholder="请输入" id="planFId">
-        </div>
-        <div class="field">
           <label>维保计划名称</label>
           <input class="input" placeholder="请输入" id="planFName">
         </div>
@@ -940,11 +967,7 @@
         </div>
         <div class="field">
           <label>维保标准</label>
-          <select class="select" id="planFStd"><option value="">请选择</option></select>
-        </div>
-        <div class="field">
-          <label>设备类型</label>
-          <select class="select" id="planFDevType"><option value="">请选择</option></select>
+          <div class="mstd" id="planFStd"><button type="button" class="mstd-trigger"><span class="mstd-text">请选择</span></button><div class="mstd-panel"></div></div>
         </div>
         <div class="actions">
           <button class="btn btn-primary" id="planBtnSearch">
@@ -997,10 +1020,6 @@
     <h2 class="card-title">维保任务</h2>
     <div class="filter">
         <div class="field">
-          <label>任务编号</label>
-          <input class="input" id="taskFId" placeholder="请输入">
-        </div>
-        <div class="field">
           <label>任务名称</label>
           <input class="input" id="taskFName" placeholder="请输入">
         </div>
@@ -1013,10 +1032,6 @@
             <option value="done">已完成</option>
             <option value="cancelled">已取消</option>
           </select>
-        </div>
-        <div class="field">
-          <label>任务时长</label>
-          <input class="input" id="taskFTime" placeholder="请输入">
         </div>
         <div class="field">
           <label>维保日期</label>
@@ -1036,11 +1051,7 @@
         </div>
         <div class="field">
           <label>维保标准</label>
-          <select class="select" id="taskFStd"><option value="">请选择</option></select>
-        </div>
-        <div class="field">
-          <label>设备类型</label>
-          <select class="select" id="taskFDevType"><option value="">请选择</option></select>
+          <div class="mstd" id="taskFStd"><button type="button" class="mstd-trigger"><span class="mstd-text">请选择</span></button><div class="mstd-panel"></div></div>
         </div>
         <div class="actions">
           <button class="btn btn-primary" id="taskBtnSearch">
@@ -1486,6 +1497,44 @@
   });
 
   // ============== 视图切换 ==============
+  // ===== 维保标准多选下拉：计划 / 任务列表筛选共用 =====
+  window.makeMultiStd = function (root) {
+    const trigger = root.querySelector('.mstd-trigger');
+    const textEl  = root.querySelector('.mstd-text');
+    const panel   = root.querySelector('.mstd-panel');
+    const esc = v => String(v).replace(/&/g, '&amp;').replace(/"/g, '&quot;')
+      .replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    let values = [], options = [];
+    function paint() {
+      textEl.textContent = !values.length ? '请选择'
+        : (values.length === 1 ? values[0] : '已选 ' + values.length + ' 项');
+      textEl.title = values.join('、');
+      panel.innerHTML = options.length
+        ? options.map(v => '<label class="checkbox mstd-row"><input type="checkbox" data-v="' + esc(v) + '"'
+            + (values.indexOf(v) >= 0 ? ' checked' : '') + '><span class="box"></span>'
+            + '<span class="mstd-label" title="' + esc(v) + '">' + esc(v) + '</span></label>').join('')
+        : '<div class="mstd-row" style="color:var(--text-sub);cursor:default;">暂无维保标准</div>';
+      panel.querySelectorAll('input[type=checkbox]').forEach(box => {
+        box.addEventListener('change', () => {
+          const v = box.dataset.v;
+          if (box.checked) { if (values.indexOf(v) < 0) values.push(v); }
+          else { values = values.filter(x => x !== v); }
+          paint();
+        });
+      });
+    }
+    const api = {
+      getValues: () => values.slice(),
+      setValues: arr => { values = (arr || []).slice(); paint(); },
+      setOptions: arr => { options = (arr || []).slice(); paint(); }
+    };
+    root._multi = api;
+    trigger.addEventListener('click', e => { e.stopPropagation(); root.classList.toggle('open'); });
+    document.addEventListener('click', e => { if (!root.contains(e.target)) root.classList.remove('open'); });
+    paint();
+    return api;
+  };
+
   const views = ['standard', 'plan', 'task'];
   const crumbText = { standard: '维保标准管理', plan: '维保计划', task: '维保任务' };
   function switchView(name) {
@@ -1827,52 +1876,41 @@
       data.unshift(cp);
       // 副本置顶，同时清掉筛选，避免副本被条件挡住看不见
       planFiltered = null;
-      ['planFId','planFName','planFStatus','planFSched','planFStd','planFDevType']
+      ['planFName','planFStatus','planFSched']
         .forEach(k => { const el = document.getElementById(k); if (el) el.value = ''; });
+      document.getElementById('planFStd')._multi.setValues([]);
       render();
       toast('复制成功：' + cp.name, 'success');
     }
 
-    // ===== 列表筛选：编号/名称/状态/排程类型/维保标准/设备类型 =====
+    // ===== 列表筛选：名称/状态/排程类型/维保标准（多选） =====
     const planFStd = document.getElementById('planFStd');
-    const planFDevType = document.getElementById('planFDevType');
-    // 维保标准下拉：数据源为「维保标准管理」全量标准（非当前列表已有值去重）
+    window.makeMultiStd(planFStd);
+    // 维保标准多选：数据源为「维保标准管理」全量标准，重建选项时保留已勾选值
     function fillPlanStdOptions(){
-      const cur = planFStd.value;
-      planFStd.innerHTML = '<option value="">请选择</option>';
-      (window.MB_STD_LIST || []).forEach(r => {
-        const o = document.createElement('option'); o.value = r.name; o.textContent = r.name;
-        planFStd.appendChild(o);
-      });
-      if (cur) planFStd.value = cur;
+      planFStd._multi.setOptions((window.MB_STD_LIST || []).map(r => r.name));
     }
     (function fillPlanFilters(){
       fillPlanStdOptions();
-      DEV_TYPE_DICT.forEach(t => {
-        const o = document.createElement('option'); o.value = t.type; o.textContent = t.type; planFDevType.appendChild(o);
-      });
     })();
     (window.MB_STD_REFRESHERS = window.MB_STD_REFRESHERS || []).push(fillPlanStdOptions);
     document.getElementById('planBtnSearch').addEventListener('click', () => {
-      const id   = document.getElementById('planFId').value.trim().toLowerCase();
       const nm   = document.getElementById('planFName').value.trim().toLowerCase();
       const st   = document.getElementById('planFStatus').value;
       const sch  = document.getElementById('planFSched').value;
-      const std  = planFStd.value;
-      const dt   = planFDevType.value;
+      const stds = planFStd._multi.getValues();
       planFiltered = data.filter(r =>
-        (!id  || r.id.toLowerCase().includes(id)) &&
         (!nm  || r.name.toLowerCase().includes(nm)) &&
         (!st  || String(r.enabled ? 1 : 0) === st) &&
         (!sch || r.sched === sch) &&
-        (!std || (r.std || '') === std) &&
-        (!dt  || r.devType === dt));
+        (!stds.length || stds.indexOf(r.std || '') >= 0));
       render();
     });
     document.getElementById('planBtnReset').addEventListener('click', () => {
-      ['planFId','planFName','planFStatus','planFSched','planFStd','planFDevType'].forEach(id => {
+      ['planFName','planFStatus','planFSched'].forEach(id => {
         document.getElementById(id).value = '';
       });
+      document.getElementById('planFStd')._multi.setValues([]);
       planFiltered = null;
       render();
     });
@@ -2669,54 +2707,38 @@
       toast(`已批量指派 ${currentAssign.length} 个任务给 ${u}`, 'success');
     });
 
-    // ===== 列表筛选：编号/名称/状态/时长/维保日期/完成期限/维保标准/设备类型 =====
+    // ===== 列表筛选：名称/状态/维保日期/完成期限/维保标准（多选） =====
     const taskFStd = document.getElementById('taskFStd');
-    const taskFDevType = document.getElementById('taskFDevType');
-    const TASK_DEV_TYPES = ['门禁','摄像头','电表','水表','信息发布终端','空气质量探测器','空调','水泵','电梯','消防主机','照明回路','灌溉阀门'];
-    // 维保标准下拉：数据源为「维保标准管理」全量标准（非当前列表已有值去重）
+    window.makeMultiStd(taskFStd);
+    // 维保标准多选：数据源为「维保标准管理」全量标准，重建选项时保留已勾选值
     function fillTaskStdOptions(){
-      const cur = taskFStd.value;
-      taskFStd.innerHTML = '<option value="">请选择</option>';
-      (window.MB_STD_LIST || []).forEach(r => {
-        const o = document.createElement('option'); o.value = r.name; o.textContent = r.name;
-        taskFStd.appendChild(o);
-      });
-      if (cur) taskFStd.value = cur;
+      taskFStd._multi.setOptions((window.MB_STD_LIST || []).map(r => r.name));
     }
     (function fillTaskFilters(){
       fillTaskStdOptions();
-      TASK_DEV_TYPES.forEach(v => {
-        const o = document.createElement('option'); o.value = v; o.textContent = v; taskFDevType.appendChild(o);
-      });
     })();
     (window.MB_STD_REFRESHERS = window.MB_STD_REFRESHERS || []).push(fillTaskStdOptions);
     document.getElementById('taskBtnSearch').addEventListener('click', () => {
-      const id  = document.getElementById('taskFId').value.trim().toLowerCase();
       const n   = document.getElementById('taskFName').value.trim().toLowerCase();
       const s   = document.getElementById('taskFStatus').value;
-      const t   = document.getElementById('taskFTime').value.trim();
       const dF  = document.getElementById('taskFDateFrom').value;
       const dT  = document.getElementById('taskFDateTo').value;
       const uF  = document.getElementById('taskFDueFrom').value;
       const uT  = document.getElementById('taskFDueTo').value;
-      const std = taskFStd.value;
-      const dt  = taskFDevType.value;
+      const stds = taskFStd._multi.getValues();
       // 区间合法性：起始不得晚于结束
       if ((dF && dT && dF > dT) || (uF && uT && uF > uT)) {
         toast('起始日期不能晚于结束日期', 'warn');
         return;
       }
       const filtered = data.filter(r =>
-        (!id  || r.id.toLowerCase().includes(id)) &&
         (!n   || r.name.toLowerCase().includes(n) || r.id.toLowerCase().includes(n)) &&
         (!s   || r.status === s) &&
-        (!t   || String(r.duration == null ? '' : r.duration).includes(t)) &&
         (!dF  || (r.date || '') >= dF) &&
         (!dT  || (r.date || '') <= dT) &&
         (!uF  || (r.dueTime || '') >= uF) &&
         (!uT  || (r.dueTime || '') <= uT) &&
-        (!std || (r.std || '') === std) &&
-        (!dt  || r.devType === dt));
+        (!stds.length || stds.indexOf(r.std || '') >= 0));
       if (filtered.length === 0) {
         tbody.innerHTML = `<tr><td colspan="11">
           <div class="empty">
@@ -2760,9 +2782,10 @@
       refreshCkAll();
     });
     document.getElementById('taskBtnReset').addEventListener('click', () => {
-      ['taskFId','taskFName','taskFStatus','taskFTime','taskFDateFrom','taskFDateTo','taskFDueFrom','taskFDueTo','taskFStd','taskFDevType'].forEach(id => {
+      ['taskFName','taskFStatus','taskFDateFrom','taskFDateTo','taskFDueFrom','taskFDueTo'].forEach(id => {
         document.getElementById(id).value = '';
       });
+      document.getElementById('taskFStd')._multi.setValues([]);
       render();
     });
   })();
