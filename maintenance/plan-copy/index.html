@@ -85,22 +85,29 @@ const seed=[
  {id:'BM20260401003',name:'消防系统年检',sched:'日历定点',rule:'每年；6月20日、12月20日',limit:'3 天',enabled:false},
  {id:'BM20260420004',name:'电梯半年度保养',sched:'周期循环',rule:'2026年04月20日；每180天',limit:'1 天',enabled:true}
 ];
-let data=[...seed],lastCopied=null;
+let data=[...seed];
 function copyName(name){
   const m=name.match(/^(.*)\(副本(?:(\d+))?\)$/);
-  if(m){const base=m[1],n=m[2]?parseInt(m[2])+1:2;return base+'(副本'+n+')';}
-  return name+'(副本)';
+  const base=m?m[1]:name;
+  let n=m?(m[2]?parseInt(m[2])+1:2):1;
+  const used=new Set(data.map(r=>r.name));
+  while(true){
+    const suffix=n===1?'(副本)':'(副本'+n+')';
+    const cand=base+suffix;
+    if(!used.has(cand))return cand;
+    n++;
+  }
 }
 function fmtId(){return 'BM'+Date.now().toString().slice(-11);}
 function render(){
   const nm=document.getElementById('fName').value.trim(),st=document.getElementById('fStatus').value;
   const list=data.filter(r=>(!nm||r.name.includes(nm))&&(!st||String(r.enabled?1:0)===st));
   document.getElementById('tb').innerHTML=list.map(r=>{
-    const i=data.indexOf(r),isCopy=lastCopied===r.id;
+    const i=data.indexOf(r);
     return '<tr>'+
       '<td>'+(i+1)+'</td>'+
       '<td title="'+r.id+'">'+r.id+'</td>'+
-      '<td><span class="ellipsis" title="'+r.name+'">'+r.name+'</span>'+(isCopy?'<span class="tag new">新复制</span>':'')+'</td>'+
+      '<td><span class="ellipsis" title="'+r.name+'">'+r.name+'</span></td>'+
       '<td>'+r.sched+'</td>'+
       '<td><span class="ellipsis" title="'+r.rule+'">'+r.rule+'</span></td>'+
       '<td>'+r.limit+'</td>'+
@@ -109,13 +116,11 @@ function render(){
     '</tr>';
   }).join('');
   document.getElementById('total').textContent=list.length;
-  document.getElementById('stateNote').textContent=isCopyState()?'已生成副本，可点「详情」查看继承字段':'';
 }
-function isCopyState(){return location.hash==='#plan-copy-result'||lastCopied!==null;}
 function copyPlan(i){
   const src=data[i];
   const cp={id:fmtId(),name:copyName(src.name),sched:src.sched,rule:src.rule,limit:src.limit,enabled:src.enabled};
-  data.unshift(cp);lastCopied=cp.id;
+  data.unshift(cp);
   if(location.hash==='#plan-list'||location.hash==='#plan-copy-result')history.replaceState(null,'','#plan-copy-result');
   render();toast('复制成功：'+cp.name);
 }
@@ -135,7 +140,7 @@ function showDetail(i){
 }
 function closeDrawer(){document.getElementById('mask').style.display='none';document.getElementById('drawer').classList.remove('open');}
 function toast(msg,err){const t=document.getElementById('toast');t.textContent=msg;t.className='toast'+(err?' err':'');t.style.display='block';setTimeout(()=>t.style.display='none',2200);}
-window.addEventListener('hashchange',()=>{if(location.hash!=='#plan-copy-result')lastCopied=null;render();});
+window.addEventListener('hashchange',render);
 render();
 </script>
 </body>
