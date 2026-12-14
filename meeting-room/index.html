@@ -752,6 +752,14 @@ tr:hover td { background: #F7F7FA; }
 .yy-tab:hover { color:#4165EC; }
 .yy-tab.active { color:#4165EC; font-weight:600; }
 .yy-tab.active::after { content:""; position:absolute; left:0; right:0; bottom:-1px; height:3px; background:#4165EC; border-radius:2px; }
+/* 资源视图筛选：会议室规模多选 / 容纳人数范围 / 配套设施多选 */
+.mx-filter-ms { width:170px; }
+.mx-filter-trigger { min-height:40px; padding:6px 12px; font-size:14px; }
+.mx-filter-panel { min-width:170px; }
+.mx-filter-ph { color:#8F9098; }
+.mx-range { display:flex; align-items:center; gap:6px; }
+.mx-range input { width:82px; }
+.mx-range-sep { color:#8F9098; }
 .mx-bar-mine { padding:14px 24px; }
 .mx-mine-count { margin-left:auto; font-size:13px; color:#8F9098; }
 .mx-rel { display:inline-block; font-size:12px; padding:2px 8px; border-radius:10px; }
@@ -820,6 +828,12 @@ tr:hover td { background: #F7F7FA; }
   .mx-quick { display:flex; gap:10px; align-items:center; }
   .quick-chip { display:inline-flex; align-items:center; gap:6px; border:1px solid #D8D8D8; background:#fff; border-radius:10px; padding:8px 16px; font-size:13px; font-weight:500; color:#36373B; cursor:pointer; transition:all .2s; box-shadow:0 1px 2px rgba(0,0,0,.04); }
   .quick-chip:hover { border-color:#4165EC; color:#4165EC; }
+  /* 资源视图：日期快捷选择（今天起未来7天，常驻） */
+  .mx-date-wrap { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+  .mx-daychips { display:flex; gap:6px; align-items:center; flex-wrap:wrap; }
+  .mx-daychip { border:1px solid #D8D8D8; background:#fff; border-radius:6px; padding:5px 10px; font-size:12px; color:#36373B; cursor:pointer; white-space:nowrap; transition:all .2s; }
+  .mx-daychip:hover { border-color:#4165EC; color:#4165EC; }
+  .mx-daychip.active { background:#4165EC; color:#fff; border-color:#4165EC; }
   .qk-scroll { overflow-x:auto; }
   .qk-pager { display:flex; align-items:center; justify-content:flex-end; gap:6px; margin-top:14px; flex-wrap:wrap; }
   .qk-pager .pg-info { font-size:12px; color:#8F9098; margin-right:8px; }
@@ -1176,12 +1190,41 @@ tr:hover td { background: #F7F7FA; }
               </div>
             </div>
             <div class="form-item">
-              <label>会议室名称</label>
-              <input type="text" id="mx-roomKw" placeholder="请输入会议室名称" oninput="mxRender()" style="width: 170px;">
+              <label>规模</label>
+              <div class="ms mx-filter-ms" id="mx-scaleMS">
+                <div class="ms-trigger mx-filter-trigger" id="mx-scaleTrigger" onclick="mxToggleFilterMs(event,'scale')">
+                  <span class="ms-placeholder mx-filter-ph" id="mx-scalePh">全部规模</span><span class="ms-arrow">▾</span>
+                </div>
+                <div class="ms-panel mx-filter-panel" id="mx-scalePanel" style="display:none;"></div>
+              </div>
             </div>
             <div class="form-item">
+              <label>人数</label>
+              <div class="mx-range">
+                <input type="number" id="mx-seatMin" min="0" placeholder="最小人数" oninput="mxRender()">
+                <span class="mx-range-sep">~</span>
+                <input type="number" id="mx-seatMax" min="0" placeholder="最大人数" oninput="mxRender()">
+              </div>
+            </div>
+            <div class="form-item">
+              <label>配套</label>
+              <div class="ms mx-filter-ms" id="mx-facMS">
+                <div class="ms-trigger mx-filter-trigger" id="mx-facTrigger" onclick="mxToggleFilterMs(event,'facility')">
+                  <span class="ms-placeholder mx-filter-ph" id="mx-facPh">全部设施</span><span class="ms-arrow">▾</span>
+                </div>
+                <div class="ms-panel mx-filter-panel" id="mx-facPanel" style="display:none;"></div>
+              </div>
+            </div>
+            <div class="form-item">
+              <label>名称</label>
+              <input type="text" id="mx-roomKw" placeholder="请输入会议室名称" oninput="mxRender()" style="width: 170px;">
+            </div>
+            <div class="form-item" style="align-items:flex-start;">
               <label>日期</label>
-              <input type="date" id="mx-date" onchange="mxSetDate(this.value)">
+              <div class="mx-date-wrap">
+                <input type="date" id="mx-date" onchange="mxSetDate(this.value)">
+                <div class="mx-daychips" id="mx-daychips"></div>
+              </div>
             </div>
             <button class="btn btn-default" style="margin-left:auto;" onclick="mxOpenBooking()" title="或在下方矩阵中按住鼠标拖动空白时段发起预约"><span>&#x2795;</span> 发起预约</button>
             <div class="mx-legend">
@@ -1888,6 +1931,8 @@ function confirmDelete() {
 
 /* ================= 会议室管理 ================= */
 const FACILITY_DICT = ['投影仪', '视频会议', '白板', '麦克风', '同声传译'];
+/* 会议室规模字典：后台配置下发，原型以常量模拟（资源视图筛选 / 会议室搜索 / 会议室录入三处同源） */
+const ROOM_SCALE_DICT = ['小会议室', '中会议室', '大报告厅', '会见室', '小报告厅'];
 let mrData = [
   { id: 1, name: '103', location: '1F', building: '综合楼', scale: '中会议室', seats: 64, cost: 87, intro: '标准中小型会议，配投影与视频会议终端。', images: [], locked: false, enabled: true, admins: [], facilities: ['投影仪','视频会议','白板','麦克风'] },
   { id: 2, name: '106', location: '1F', building: '综合楼', scale: '会见室', seats: 14, cost: 30, intro: '适合接待与一对一洽谈。', images: [], locked: false, enabled: true, admins: [], facilities: ['视频会议','白板'] },
@@ -3578,7 +3623,33 @@ matrixBookings.forEach(b => { if (b.needService === undefined) b.needService = '
 function mxAllMeetings(){
   return matrixBookings;
 }
-function mxSetDate(v){ matrixDate = v; mxRender(); }
+function mxSetDate(v){ matrixDate = v; mxRender(); mxSyncDayChips(); }
+/* 日期快捷项：今天起未来 7 天，点击切换资源视图日期；日期框手选反向高亮 */
+function mxRenderDayChips(){
+  var box = document.getElementById('mx-daychips');
+  if (!box) return;
+  var base = new Date(); base.setHours(0,0,0,0);
+  var wd = ['周日','周一','周二','周三','周四','周五','周六'];
+  var html = '';
+  for (var i=0;i<7;i++){
+    var d = new Date(base); d.setDate(base.getDate()+i);
+    var ds = d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+    var label = i===0 ? '今天' : (i===1 ? '明天' : wd[d.getDay()]);
+    html += '<button type="button" class="mx-daychip" data-date="'+ds+'" onclick="mxPickDay(\''+ds+'\')">'+label+' '+(d.getMonth()+1)+'/'+d.getDate()+'</button>';
+  }
+  box.innerHTML = html;
+}
+function mxSyncDayChips(){
+  var cur = document.getElementById('mx-date').value;
+  document.querySelectorAll('#mx-daychips .mx-daychip').forEach(function(b){
+    b.classList.toggle('active', b.getAttribute('data-date')===cur);
+  });
+}
+function mxPickDay(ds){
+  var el = document.getElementById('mx-date');
+  el.value = ds;
+  mxSetDate(ds);
+}
 
 /* ---------- 位置树（园区-楼栋-楼层，可任选层级） ---------- */
 const mxLocNodes = [
@@ -3613,6 +3684,61 @@ function mxPickLoc(path, label){
 document.addEventListener('click', function(e){
   const t = e.target.closest('.loc-tree');
   if (!t && document.getElementById('locPop')) document.getElementById('locPop').style.display = 'none';
+});
+
+/* ---------- 资源视图筛选：会议室规模（多选）/ 容纳人数（范围）/ 配套设施（多选） ---------- */
+const mxScaleOptions = ROOM_SCALE_DICT;
+const mxFilterSelected = { scale: [], facility: [] };
+function mxFilterOptions(kind){ return kind === 'scale' ? mxScaleOptions : FACILITY_DICT; }
+function mxRenderFilterMs(kind){
+  const opts = mxFilterOptions(kind);
+  const sel = mxFilterSelected[kind];
+  const panel = document.getElementById(kind === 'scale' ? 'mx-scalePanel' : 'mx-facPanel');
+  const trigger = document.getElementById(kind === 'scale' ? 'mx-scaleTrigger' : 'mx-facTrigger');
+  const ph = document.getElementById(kind === 'scale' ? 'mx-scalePh' : 'mx-facPh');
+  if (panel) {
+    panel.innerHTML = opts.map(v =>
+      '<div class="ms-option" onclick="mxFilterMsToggle(\'' + kind + '\',\'' + v + '\',event)">' +
+        '<span class="ms-check' + (sel.includes(v) ? ' on' : '') + '">' + (sel.includes(v) ? '✓' : '') + '</span>' +
+        '<span>' + v + '</span>' +
+      '</div>'
+    ).join('');
+  }
+  if (ph && trigger) {
+    const placeholder = kind === 'scale' ? '全部规模' : '全部设施';
+    ph.textContent = sel.length === 0 ? placeholder : (sel.length === 1 ? sel[0] : '已选 ' + sel.length + ' 项');
+    ph.style.color = sel.length ? '#36373B' : '';
+    trigger.title = sel.length ? sel.join('、') : placeholder;
+  }
+}
+function mxToggleFilterMs(e, kind){
+  if (e) e.stopPropagation();
+  const ids = ['mx-scalePanel', 'mx-facPanel'];
+  const mine = kind === 'scale' ? 'mx-scalePanel' : 'mx-facPanel';
+  ids.forEach(id => {
+    const p = document.getElementById(id);
+    if (p && id !== mine) p.style.display = 'none';
+  });
+  mxRenderFilterMs(kind);
+  const panel = document.getElementById(mine);
+  if (panel) panel.style.display = (panel.style.display === 'block') ? 'none' : 'block';
+}
+function mxFilterMsToggle(kind, val, e){
+  if (e) e.stopPropagation();
+  const sel = mxFilterSelected[kind];
+  const i = sel.indexOf(val);
+  if (i >= 0) sel.splice(i, 1); else sel.push(val);
+  mxRenderFilterMs(kind);
+  mxRender();
+}
+document.addEventListener('click', function(e){
+  let inBox = false;
+  document.querySelectorAll('.mx-filter-ms').forEach(box => { if (box.contains(e.target)) inBox = true; });
+  if (inBox) return;
+  ['mx-scalePanel', 'mx-facPanel'].forEach(id => {
+    const p = document.getElementById(id);
+    if (p) p.style.display = 'none';
+  });
 });
 
 /* ---------- 过期判断 ---------- */
@@ -3681,6 +3807,26 @@ function mxRender(){
   const mxRoomKwEl = document.getElementById('mx-roomKw');
   const mxRoomKw = mxRoomKwEl ? (mxRoomKwEl.value || '').trim() : '';
   if (mxRoomKw) rooms = rooms.filter(r => (r.name || '').indexOf(mxRoomKw) !== -1);
+  // 会议室规模：多选，命中任一规模即保留
+  const selScales = mxFilterSelected.scale;
+  if (selScales.length) rooms = rooms.filter(r => selScales.indexOf(r.scale) !== -1);
+  // 容纳人数：最小~最大闭区间，留空表示不限
+  const seatMinEl = document.getElementById('mx-seatMin');
+  const seatMaxEl = document.getElementById('mx-seatMax');
+  const seatMin = (seatMinEl && seatMinEl.value !== '') ? Number(seatMinEl.value) : null;
+  const seatMax = (seatMaxEl && seatMaxEl.value !== '') ? Number(seatMaxEl.value) : null;
+  if (seatMin !== null || seatMax !== null) {
+    rooms = rooms.filter(r => {
+      const n = Number(r.seats);
+      return (seatMin === null || n >= seatMin) && (seatMax === null || n <= seatMax);
+    });
+  }
+  // 配套设施：多选，所选设施须全部具备（AND）
+  const selFacs = mxFilterSelected.facility;
+  if (selFacs.length) rooms = rooms.filter(r => {
+    const f = r.facilities || [];
+    return selFacs.every(v => f.indexOf(v) !== -1);
+  });
   const list = matrixBookings.filter(b => b.date === date && b.occupancy === '已预定');
 
   // 分组维度：跟随所选位置层级，比其更细一级
@@ -3738,8 +3884,9 @@ function mxRender(){
       groups[key].forEach(r => { html += roomRowHtml(r); });
     });
   }
-  if (mxRoomKw && !rooms.length) {
-    html += '<tr><td class="mx-roomcell" style="color:#8F9098;">无匹配会议室</td><td colspan="' + (matrixSlots.length + 1) + '" style="color:#8F9098;text-align:center;">没有找到与「' + mxRoomKw + '」匹配的会议室</td></tr>';
+  if (!rooms.length) {
+    const mxEmptyHint = mxRoomKw ? '没有找到与「' + mxRoomKw + '」匹配的会议室' : '没有符合当前筛选条件的会议室';
+    html += '<tr><td class="mx-roomcell" style="color:#8F9098;">无匹配会议室</td><td colspan="' + (matrixSlots.length + 1) + '" style="color:#8F9098;text-align:center;">' + mxEmptyHint + '</td></tr>';
   }
   html += '</tbody>';
   tbl.innerHTML = html;
@@ -4066,14 +4213,14 @@ function mxEndPostpone(key){
   document.getElementById('mx-end-actualRow').style.display = 'none';
   const sel = document.getElementById('mx-end-newTime');
   const opts = [];
-  for (let h = 6; h <= 24; h++) {
+  // postpone upper bound = 23:30 (2026-10-27); 24:00 removed
+  for (let h = 6; h <= 23; h++) {
     const hh = ('0' + h).slice(-2);
-    if (h === 24) { if ('24:00' > m.end) opts.push('<option value="24:00">24:00</option>'); break; }
     ['00', '30'].forEach(function (mm) { const t = hh + ':' + mm; if (t > m.end) opts.push('<option value="' + t + '">' + t + '</option>'); });
   }
   sel.innerHTML = opts.join('');
   document.getElementById('mx-end-timeRow').style.display = '';
-  document.getElementById('mx-end-hint').textContent = '仅可延至空闲时段，最晚 24 点';
+  document.getElementById('mx-end-hint').textContent = '仅可延至空闲时段，最晚 23:30';
   mxEndClearErr();
   modal.classList.add('show');
   modal.focus();
@@ -4104,7 +4251,7 @@ function mxEndConfirm(){
     const val = (document.getElementById('mx-end-newTime').value || '').trim();
     if (!val) return fail('请选择新的结束时间');
     if (val <= m.end) return fail('新的结束时间需晚于 ' + m.end);
-    if (val > '24:00') return fail('最晚可延至 24:00');
+    if (val > '23:30') return fail('最晚可延至 23:30');
     const clash = mxAllMeetings().some(o =>
       o !== m && o.room === m.room && o.date === m.date &&
       o.occupancy === '已预定' && o.start < val && o.end > m.end);
@@ -4383,6 +4530,15 @@ function spReceiptInline(key, val) {
   matrixDate = _today;
   var _di = document.getElementById('mx-date');
   if (_di) { _di.value = _today; _di.min = _today; }
+  mxRenderDayChips();
+  mxSyncDayChips();
+  // 会议室规模下拉由后台配置字典统一渲染（资源视图筛选 / 搜索 / 录入三处同源）
+  ['mr-searchScale','mr-roomScale'].forEach(function(id){
+    var el = document.getElementById(id);
+    if (!el) return;
+    var ph = el.querySelector('option[value=""]') ? '<option value="">' + (id === 'mr-searchScale' ? '请选择' : '请选择') + '</option>' : '';
+    el.innerHTML = ph + ROOM_SCALE_DICT.map(function(s){ return '<option value="' + s + '">' + s + '</option>'; }).join('');
+  });
   // 预约表单起止时间下拉：可预约范围 6:00–24:00（v1.28），资源矩阵现统一为 6:00–24:00
   var _s = document.getElementById('yy-startTime');
   var _e = document.getElementById('yy-endTime');
