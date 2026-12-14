@@ -331,9 +331,9 @@ const VIEWS = {
         ${row('入住时间', '<span class="pick">选择日期</span>', true)}
         ${row('到期时间', '<span class="pick">选择日期</span>', true)}
         <div class="ph-row" style="display:block">
-          <div class="k" style="width:auto">教务管理员<span style="font-size:11px;color:#9aa1ac">（选填，不填直接进后勤部审批）</span></div>
+          <div class="k" style="width:auto"><span class="req">*</span>教务管理员</div>
           <div class="v" style="margin-top:8px">
-            <div style="cursor:pointer;${pickedStaff ? '' : 'color:#c0c4cc'}" onclick="showPicker('checkin')">${pickedStaff ? pickedStaff.name + '（' + pickedStaff.no + '）· ' + pickedStaff.dept : '请选择教务管理员（可选）'}<span style="color:#bfbfbf;margin-left:6px">⌄</span></div>
+            <div style="cursor:pointer;${pickedStaff ? '' : 'color:#c0c4cc'}" onclick="showPicker('checkin')">${pickedStaff ? pickedStaff.name + '（' + pickedStaff.no + '）· ' + pickedStaff.dept : '请选择教务管理员'}<span style="color:#bfbfbf;margin-left:6px">⌄</span></div>
           </div>
         </div>
         ${tpl()}
@@ -380,9 +380,9 @@ const VIEWS = {
           ${upload()}
         </div>
         <div class="ph-row" style="display:block">
-          <div class="k" style="width:auto">教务管理员<span style="font-size:11px;color:#9aa1ac">（选填，不填直接进后勤部审批）</span></div>
+          <div class="k" style="width:auto"><span class="req">*</span>教务管理员</div>
           <div class="v" style="margin-top:8px">
-            <div style="cursor:pointer;${pickedRenew ? '' : 'color:#c0c4cc'}" onclick="showPicker('renew')">${pickedRenew ? pickedRenew.name + '（' + pickedRenew.no + '）· ' + pickedRenew.dept : '请选择教务管理员（可选）'}<span style="color:#bfbfbf;margin-left:6px">⌄</span></div>
+            <div style="cursor:pointer;${pickedRenew ? '' : 'color:#c0c4cc'}" onclick="showPicker('renew')">${pickedRenew ? pickedRenew.name + '（' + pickedRenew.no + '）· ' + pickedRenew.dept : '请选择教务管理员'}<span style="color:#bfbfbf;margin-left:6px">⌄</span></div>
           </div>
         </div>
         ${row('续住原因', '<span class="ph">请输入</span>', true)}
@@ -568,8 +568,8 @@ function pick(id) {
 }
 function submit(k) {
   const staff = (k === 'renew') ? pickedRenew : pickedStaff;
-  if (staff) toast('已提交，等待教务管理员（第一级）审批');
-  else toast('已提交（未选教务管理员），跳过第一级，直接由后勤部审批');
+  if (!staff) { toast('请选择教务管理员'); return; }
+  toast('已提交，等待教务管理员（第一级）审批');
 }
 
 function renderHandleItems(kw) {

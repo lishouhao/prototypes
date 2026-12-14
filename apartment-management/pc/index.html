@@ -1260,9 +1260,9 @@ const APP_VIEWS = {
         ${phRow('入住时间', '<span class="pick">选择日期</span>', true)}
         ${phRow('到期时间', '<span class="pick">选择日期</span>', true)}
         <div class="ph-row" style="display:block">
-          <div class="k" style="width:auto">教务管理员<span style="font-size:11px;color:#9aa1ac">（选填，不填直接进后勤部审批）</span></div>
+          <div class="k" style="width:auto"><span class="req">*</span>教务管理员</div>
           <div class="v" style="margin-top:8px">
-            <div style="cursor:pointer;${appStaff ? '' : 'color:#c0c4cc'}" onclick="showStaffPicker('checkin')">${appStaff ? appStaff.name + '（' + appStaff.no + '）· ' + appStaff.dept : '请选择教务管理员（可选）'}<span style="color:#bfbfbf;margin-left:6px">⌄</span></div>
+            <div style="cursor:pointer;${appStaff ? '' : 'color:#c0c4cc'}" onclick="showStaffPicker('checkin')">${appStaff ? appStaff.name + '（' + appStaff.no + '）· ' + appStaff.dept : '请选择教务管理员'}<span style="color:#bfbfbf;margin-left:6px">⌄</span></div>
           </div>
         </div>
         ${phTpl()}
@@ -1309,9 +1309,9 @@ const APP_VIEWS = {
           ${phUpload()}
         </div>
         <div class="ph-row" style="display:block">
-          <div class="k" style="width:auto">教务管理员<span style="font-size:11px;color:#9aa1ac">（选填，不填直接进后勤部审批）</span></div>
+          <div class="k" style="width:auto"><span class="req">*</span>教务管理员</div>
           <div class="v" style="margin-top:8px">
-            <div style="cursor:pointer;${appStaffRenew ? '' : 'color:#c0c4cc'}" onclick="showStaffPicker('renew')">${appStaffRenew ? appStaffRenew.name + '（' + appStaffRenew.no + '）· ' + appStaffRenew.dept : '请选择教务管理员（可选）'}<span style="color:#bfbfbf;margin-left:6px">⌄</span></div>
+            <div style="cursor:pointer;${appStaffRenew ? '' : 'color:#c0c4cc'}" onclick="showStaffPicker('renew')">${appStaffRenew ? appStaffRenew.name + '（' + appStaffRenew.no + '）· ' + appStaffRenew.dept : '请选择教务管理员'}<span style="color:#bfbfbf;margin-left:6px">⌄</span></div>
           </div>
         </div>
         ${phRow('续住原因', '<span class="ph">请输入</span>', true)}
@@ -1504,8 +1504,8 @@ function pickStaffForApp(id) {
 }
 function submitAppForm(k) {
   const staff = (k === 'renew') ? appStaffRenew : appStaff;
-  if (staff) showToast('已提交，等待教务管理员（第一级）审批');
-  else showToast('已提交（未选教务管理员），跳过第一级，直接由后勤部审批');
+  if (!staff) { showToast('请选择教务管理员'); return; }
+  showToast('已提交，等待教务管理员（第一级）审批');
 }
 
 /* ============================================================
